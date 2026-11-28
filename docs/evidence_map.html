@@ -1,0 +1,646 @@
+<title>ECG–Parkinson's Evidence Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ECG-paper hero → six-stage flow map → one segment per stage → decisions → verify list → bibliography */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#17202b; --muted:#566170; --line:#dce0e6;
+  --grid:#f1cdd3; --grid-major:#e7a9b3; --trace:#b8233c;
+  --mark:#2456a4; --mark-soft:#a9bde0;
+  --good:#1b7a4c; --good-bg:#e3f3ea; --warn:#9a5c00; --warn-bg:#fbefd9; --bad:#b3261e; --bad-bg:#fbe4e2;
+  --info-bg:#e6edf8; --chip:#eef0f3;
+  --f-display:"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1217; --surface:#161b22; --ink:#e6e9ee; --muted:#9aa4b1; --line:#29303a;
+  --grid:#2c1d22; --grid-major:#4a2a32; --trace:#ff6179;
+  --mark:#82a9ec; --mark-soft:#3b5280;
+  --good:#5cc994; --good-bg:#16291f; --warn:#e6ad52; --warn-bg:#2d2414; --bad:#ff8a80; --bad-bg:#331b1a;
+  --info-bg:#1a2433; --chip:#20262f; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0e1217; --surface:#161b22; --ink:#e6e9ee; --muted:#9aa4b1; --line:#29303a;
+  --grid:#2c1d22; --grid-major:#4a2a32; --trace:#ff6179;
+  --mark:#82a9ec; --mark-soft:#3b5280;
+  --good:#5cc994; --good-bg:#16291f; --warn:#e6ad52; --warn-bg:#2d2414; --bad:#ff8a80; --bad-bg:#331b1a;
+  --info-bg:#1a2433; --chip:#20262f; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-body);margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,4.2vw,3rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+a{color:var(--mark)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--trace);outline-offset:2px;border-radius:4px}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:500 .72rem/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* Hero on ECG paper: 1 mm minor, 5 mm major */
+.hero{border-bottom:1px solid var(--line);
+  background-color:var(--surface);
+  background-image:linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+                   linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:40px 40px,40px 40px,8px 8px,8px 8px;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:1.8rem}
+.hero-inner{display:grid;gap:1rem}
+.hero .q{max-width:62ch;font-size:1.05rem;color:var(--ink);background:var(--surface);padding:.2rem 0}
+.trace{width:100%;height:84px;display:block}
+.trace path{fill:none;stroke:var(--trace);stroke-width:2.2;stroke-linejoin:round}
+.trace text{fill:var(--muted);font:500 11px var(--f-mono)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.75rem}
+.verdict div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.8rem .9rem;min-width:0}
+.verdict b{display:block;font:700 .95rem var(--f-display);margin-bottom:.2rem}
+.verdict span{color:var(--muted);font-size:.88rem}
+
+/* sticky nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.top .wrap{display:flex;gap:.25rem;overflow-x:auto;padding-block:.5rem;scrollbar-width:thin}
+nav.top a{white-space:nowrap;text-decoration:none;color:var(--muted);font:500 .8rem var(--f-mono);padding:.3rem .55rem;border-radius:6px}
+nav.top a:hover{background:var(--chip);color:var(--ink)}
+
+section{padding-block:2.6rem;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;gap:.5rem;margin-bottom:1.4rem;max-width:72ch}
+.answer{font-size:1.02rem}
+.answer b{font-weight:600}
+
+/* Flow map */
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem 2rem;counter-reset:s;position:relative}
+.node{position:relative;display:grid;gap:.45rem;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1rem .9rem;min-width:0;transition:border-color .15s,transform .15s}
+.node:hover{border-color:var(--mark);transform:translateY(-2px)}
+.node .step{font:500 .72rem var(--f-mono);color:var(--trace);letter-spacing:.1em}
+.node h3{font-size:1.08rem}
+.node p{color:var(--muted);font-size:.9rem}
+.node .meta{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.2rem}
+.node:not(:nth-child(3n))::after{content:"";position:absolute;right:-1.55rem;top:50%;width:1.1rem;height:2px;background:var(--trace)}
+.node:not(:nth-child(3n))::before{content:"";position:absolute;right:-1.6rem;top:calc(50% - 4px);border:5px solid transparent;border-left:7px solid var(--trace);transform:translateX(7px)}
+.flow-note{margin-top:1rem;color:var(--muted);font-size:.85rem}
+@media (max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.node::after,.node::before{display:none}}
+@media (max-width:520px){.flow{grid-template-columns:1fr}}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:.3rem;font:500 .72rem/1 var(--f-mono);padding:.3rem .45rem;border-radius:5px;background:var(--chip);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-bg);color:var(--good)}
+.chip.warn{background:var(--warn-bg);color:var(--warn)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.info{background:var(--info-bg);color:var(--mark)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.plain::before{display:none}
+
+/* findings */
+.findings{display:grid;gap:.7rem;list-style:none;padding:0;margin:0}
+.findings li{display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:start;padding:.75rem .9rem;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.findings li > div{min-width:0}
+.findings .tags{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:flex-end}
+@media (max-width:640px){.findings li{grid-template-columns:1fr}.findings .tags{justify-content:flex-start}}
+.cite{display:inline-block;font:500 .72rem/1.3 var(--f-mono);padding:0 .3rem;margin:0 .08rem;border:1px solid var(--line);border-radius:4px;text-decoration:none;color:var(--mark);vertical-align:1px}
+.cite:hover{border-color:var(--mark);background:var(--info-bg)}
+
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem;margin-top:1.6rem}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem 1rem .8rem;min-width:0}
+.panel h3{margin-bottom:.2rem}
+.panel .sub{color:var(--muted);font-size:.85rem;margin-bottom:.6rem}
+.chart{overflow-x:auto}
+.chart svg{display:block;width:100%;min-width:520px;height:auto}
+.chart text{fill:var(--muted);font:12px var(--f-body)}
+.chart .lbl{fill:var(--ink)}
+.chart .val{font:500 11px var(--f-mono);fill:var(--ink)}
+.chart .axis{stroke:var(--line)}
+.chart .refl{stroke:var(--muted);stroke-dasharray:3 3}
+.chart .ci{stroke:var(--mark);stroke-width:2;stroke-linecap:round}
+.chart .pt{fill:var(--mark);stroke:var(--surface);stroke-width:2}
+.chart .pt.open{fill:var(--surface);stroke:var(--mark);stroke-width:2}
+.chart .pt.flag{fill:var(--surface);stroke:var(--bad);stroke-width:2}
+.chart .line{fill:none;stroke:var(--mark);stroke-width:2}
+.chart .area{fill:var(--mark-soft);opacity:.35}
+.chart .band{fill:var(--bad-bg)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover + .row-hl, .chart .row:hover .row-hl{opacity:1}
+.chart .row-hl{fill:var(--chip);opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.8rem;color:var(--muted);margin-top:.5rem}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.35rem;vertical-align:-1px;border:2px solid var(--mark)}
+.legend i.f{background:var(--mark)} .legend i.o{background:var(--surface)} .legend i.x{border-color:var(--bad);background:var(--surface)}
+details.data{margin-top:.5rem;font-size:.82rem}
+details.data summary{cursor:pointer;color:var(--muted)}
+.tbl{overflow-x:auto;margin-top:.5rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.steps li{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--trace);border-radius:8px;padding:.7rem .8rem;min-width:0}
+.steps .t{font:500 .72rem var(--f-mono);color:var(--trace)}
+.steps b{display:block;font-family:var(--f-display);margin:.15rem 0}
+.steps span{font-size:.86rem;color:var(--muted)}
+@media (max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.steps{grid-template-columns:1fr}}
+
+.status{display:grid;gap:.4rem;list-style:none;padding:0;margin:0}
+.status li{display:flex;gap:.6rem;align-items:baseline;font-size:.9rem}
+.status li .chip{flex:none}
+
+/* decisions */
+.decisions{display:grid;gap:.8rem}
+.dec{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem}
+.dec h3{font-size:1rem}
+.dec .rec{font-size:.93rem}
+.dec .rec b{color:var(--good)}
+.dec .alt{font-size:.86rem;color:var(--muted)}
+.dec .why{font-size:.86rem}
+.dec .ctl{display:flex;gap:.3rem;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.dec button{font:500 .75rem var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:.35rem .55rem;cursor:pointer}
+.dec button[aria-pressed="true"].a{background:var(--good-bg);color:var(--good);border-color:var(--good)}
+.dec button[aria-pressed="true"].r{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.dec .body{display:grid;gap:.35rem;grid-column:1/-1}
+@media (max-width:640px){.dec{grid-template-columns:1fr}.dec .ctl{justify-content:flex-start}}
+.tally{font:500 .8rem var(--f-mono);color:var(--muted)}
+
+.claims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.claims > div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem;min-width:0}
+.claims h3{margin-bottom:.6rem}
+.claims ul{margin:0;padding-left:1.1rem;display:grid;gap:.45rem;font-size:.9rem}
+.claims .can h3{color:var(--good)} .claims .cannot h3{color:var(--bad)}
+@media (max-width:760px){.claims{grid-template-columns:1fr}}
+
+.verify{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.verify li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.7rem;align-items:baseline;font-size:.92rem;padding:.6rem .8rem;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+
+/* bibliography */
+.bib-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:1rem}
+.bib-tools input{flex:1 1 220px;min-width:0;font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.bib-tools button{font:500 .76rem var(--f-mono);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:6px;padding:.4rem .6rem;cursor:pointer}
+.bib-tools button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.bib{list-style:none;padding:0;margin:0;display:grid;gap:.45rem}
+.bib li{display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:.2rem .8rem;padding:.6rem .8rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;scroll-margin-top:70px}
+.bib li:target{border-color:var(--trace);box-shadow:0 0 0 2px var(--grid)}
+.bib .n{font:500 .8rem var(--f-mono);color:var(--trace)}
+.bib .t{min-width:0}
+.bib .t b{font-weight:600}
+.bib .t a{word-break:break-word;font-size:.84rem}
+.bib .t .s{display:block;color:var(--muted);font-size:.84rem}
+.bib .stg{display:flex;gap:.25rem;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
+@media (max-width:640px){.bib li{grid-template-columns:2.2rem minmax(0,1fr)}.bib .stg{grid-column:2;justify-content:flex-start}}
+.count{font:500 .8rem var(--f-mono);color:var(--muted)}
+
+footer{padding-block:2rem;color:var(--muted);font-size:.85rem}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font:12px/1.45 var(--f-body);padding:.45rem .6rem;border-radius:6px;max-width:280px;opacity:0;transition:opacity .1s}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">Evidence map · AD8232 single-lead ECG · ESP8266 · 250 Hz</span>
+    <h1>ECG–Parkinson's Evidence Map</h1>
+    <p class="q"><b>Research question.</b> What can a single-lead ECG tell us, and which of it can validly be used to test, hypothetically, for early evidence of Parkinson's disease in a college prototype?</p>
+    <svg class="trace" viewBox="0 0 1000 84" preserveAspectRatio="none" aria-hidden="true">
+      <path id="ecgpath" d=""></path>
+      <text x="4" y="80">25 mm/s · 10 mm/mV · Lead II</text>
+    </svg>
+    <div class="verdict">
+      <div><b>The signal is real</b><span>Lower short-term RMSSD / HF in PD, SMD ≈ −0.6 to −0.8, and visible 9–18 years before diagnosis in cohorts.</span></div>
+      <div><b>But only at group level</b><span>Hazard ratios 1.2–2.9, about ¾ overlap between groups, and not specific to PD.</span></div>
+      <div><b>Your device can measure it</b><span>As an RR-interval instrument, with R-peak interpolation, a sample counter and a reference check.</span></div>
+      <div><b>The honest test is on open data</b><span>A pre-registered RBD vs control comparison (CAP Sleep). The device supplies agreement, never a diagnosis.</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="top" aria-label="Sections"><div class="wrap">
+  <a href="#map">Map</a><a href="#signal">1 Signal</a><a href="#evidence">2 Evidence</a><a href="#hardware">3 Hardware</a><a href="#validity">4 Validity</a><a href="#test">5 Test</a><a href="#claims">6 Claims</a><a href="#decisions">Decisions</a><a href="#verify">Verify</a><a href="#refs">References</a>
+</div></nav>
+
+<main>
+<section id="map"><div class="wrap">
+  <div class="sec-head">
+    <span class="eyebrow">The map</span>
+    <h2>Six questions, answered in order</h2>
+    <p>Each stage depends on the one before it: you can only claim what you can test, test only what you measure validly, and measure only what the signal carries. Click a stage to jump to its evidence.</p>
+  </div>
+  <div class="flow" id="flow"></div>
+  <p class="flow-note">Source confidence tags used throughout: <span class="chip good">full text</span> <span class="chip info">abstract / snippet</span> <span class="chip warn">standard ref, not re-checked</span> <span class="chip plain">team calculation</span> <span class="chip bad">low rigour / citation issue</span></p>
+</div></section>
+
+<section id="signal"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 1 · The signal</span><h2>What a single lead carries</h2>
+  <p class="answer"><b>Answer:</b> three streams (beat timing, beat shape, "contaminants"), but on this hardware only beat timing is defensible. Treat the device as an <b>RR-interval instrument</b>.</p></div>
+  <ul class="findings" data-stage="signal"></ul>
+  <div class="panel" style="margin-top:1.4rem">
+    <h3>Feature catalogue</h3>
+    <p class="sub">Minimum recording length decides what is valid. Last column: usable in a 5–15 min bench session on this device.</p>
+    <div class="tbl"><table id="featTable"><thead><tr><th>Feature</th><th>Meaning</th><th>Min. length</th><th>This device</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 2 · Clinical evidence</span><h2>A modest, non-specific vagal deficit</h2>
+  <p class="answer"><b>Answer:</b> PD lowers short-term vagal HRV (RMSSD, HF) by about 0.6–0.8 SD, and cohorts see it years before diagnosis, but it overlaps heavily with controls, appears in other diseases, and is not in the MDS prodromal criteria.</p></div>
+  <ul class="findings" data-stage="evidence"></ul>
+  <div class="cols">
+    <div class="panel"><h3>Meta-analysis effect sizes (PD − control)</h3><p class="sub">Heimrich et al. 2021, 47 studies. SMD with 95 % CI; hollow = CI not extracted.</p><div class="chart" id="chForest"></div>
+      <div class="legend"><span><i class="f"></i>with 95 % CI</span><span><i class="o"></i>point only</span></div></div>
+    <div class="panel"><h3>Prodromal cohorts: risk of future PD</h3><p class="sub">Hazard ratio, log scale. Line at 1 = no association.</p><div class="chart" id="chCohort"></div>
+      <div class="legend"><span><i class="f"></i>with 95 % CI</span><span><i class="o"></i>point only</span></div></div>
+    <div class="panel" style="grid-column:1/-1"><h3>Machine-learning ceiling: AUC by study design</h3><p class="sub">The only externally validated model is the lowest. Red ring = design flaw that inflates the score. 0.5 = chance.</p><div class="chart" id="chML"></div>
+      <div class="legend"><span><i class="f"></i>external validation</span><span><i class="x"></i>leaky split or tiny n</span></div></div>
+  </div>
+</div></section>
+
+<section id="hardware"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 3 · Your hardware</span><h2>250 Hz works if you manage the timing error</h2>
+  <p class="answer"><b>Answer:</b> 250 Hz is the low end of acceptable. Rounding to 4 ms inflates RMSSD at low values (exactly where PD subjects sit), so <b>parabolic R-peak interpolation is mandatory</b>. Dropped samples and jitter are a bigger threat than ADC resolution.</p></div>
+  <ul class="findings" data-stage="hardware"></ul>
+  <div class="cols">
+    <div class="panel"><h3>RMSSD inflation from 4 ms sampling</h3><p class="sub">Team calculation: observed² ≈ true² + 8 ms², no interpolation.</p>
+      <div class="tbl"><table><thead><tr><th>True RMSSD</th><th>Observed</th><th>Bias</th><th>Who sits here</th></tr></thead><tbody>
+        <tr><td class="num">40 ms</td><td class="num">40.1 ms</td><td class="num">+0.25 %</td><td>healthy adult (Nunan mean ≈ 42)</td></tr>
+        <tr><td class="num">23 ms</td><td class="num">23.2 ms</td><td class="num">+0.8 %</td><td>PD meta-analytic mean</td></tr>
+        <tr><td class="num">10 ms</td><td class="num">10.4 ms</td><td class="num">+4 %</td><td>older adults, autonomic failure</td></tr>
+        <tr><td class="num">5 ms</td><td class="num">5.7 ms</td><td class="num">+15 %</td><td>severe autonomic failure</td></tr>
+      </tbody></table></div>
+      <p class="sub" style="margin-top:.6rem">The bias is always upward, so it shrinks the PD–control gap. Measure it directly by downsampling Autonomic Aging (1 kHz) to 250 Hz <a class="cite" href="#ref-38">38</a>.</p></div>
+    <div class="panel"><h3>Your current build vs. what validity needs</h3><p class="sub">Checked against <span class="mono">parkinson_band.ino</span> and <span class="mono">ecg_logger.py</span> as they are now.</p>
+      <ul class="status">
+        <li><span class="chip good">done</span>Wi-Fi off at boot (ADC is coupled to the radio) <a class="cite" href="#ref-39">39</a></li>
+        <li><span class="chip good">done</span>50 Hz notch on the host; ~40 Hz board low-pass gives anti-alias margin <a class="cite" href="#ref-8">8</a></li>
+        <li><span class="chip good">done</span>CSV time from sample index (<span class="mono">t_s = n / 250</span>), not arrival time</li>
+        <li><span class="chip warn">partial</span>Sampling paced by <span class="mono">micros()</span> in <span class="mono">loop()</span>, not a hardware timer</li>
+        <li><span class="chip bad">missing</span>Sample counter on each serial line, and host gap / rate check (±0.1 %)</li>
+        <li><span class="chip bad">missing</span>R-peak detection with parabolic interpolation <a class="cite" href="#ref-1">1</a><a class="cite" href="#ref-37">37</a></li>
+        <li><span class="chip bad">missing</span>Ectopic / artifact correction and % corrected beats <a class="cite" href="#ref-52">52</a></li>
+        <li><span class="chip warn">check</span>Read the AD8232 board's filter components (0.5–40 Hz vs 7–24 Hz) <a class="cite" href="#ref-8">8</a></li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section id="validity"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 4 · Making it valid</span><h2>Protocol, artifact rules, and a side-by-side reference</h2>
+  <p class="answer"><b>Answer:</b> use a fixed protocol built around RR-only autonomic tests, fix artifact rules in advance, and prove agreement with a <b>simultaneous reference recording</b> (Polar H10 or clinical ECG) using Bland–Altman, not correlation.</p></div>
+  <div class="panel" style="margin-bottom:1.2rem"><h3>Recording protocol (one session, ~20 min)</h3><p class="sub">Same chest Lead II placement and posture for everyone. Laptop on battery.</p>
+    <ol class="steps">
+      <li><span class="t">0–5 min</span><b>Acclimatise</b><span>Supine, no talking. No caffeine/food 2 h, no alcohol or hard exercise 24 h. <a class="cite" href="#ref-4">4</a></span></li>
+      <li><span class="t">5–15 min</span><b>Rest recording</b><span>Spontaneous breathing 9–24/min; analyse minutes 5–10 → ln RMSSD, ln HF, SD1. <a class="cite" href="#ref-4">4</a><a class="cite" href="#ref-10">10</a></span></li>
+      <li><span class="t">1 min</span><b>Deep breathing</b><span>Paced 6/min → HR difference and E:I ratio (normal ≥15 bpm). <a class="cite" href="#ref-48">48</a><a class="cite" href="#ref-51">51</a></span></li>
+      <li><span class="t">3 min</span><b>Active stand</b><span>30:15 ratio + standing HRV; spotter and chair. Exposes early deficits. <a class="cite" href="#ref-14">14</a></span></li>
+    </ol></div>
+  <ul class="findings" data-stage="validity"></ul>
+  <div class="panel" style="margin-top:1.2rem"><h3>Device-agreement acceptance limits (set before you record)</h3><p class="sub">Suggested conventions, not a published standard. ICC band from Koo &amp; Li <a class="cite" href="#ref-58">58</a>.</p>
+    <div class="tbl"><table><thead><tr><th>Metric</th><th>Stage</th><th>Accept if</th></tr></thead><tbody>
+      <tr><td>Detected RR vs programmed RR</td><td>Bench (simulator / MIT-BIH at 60, 120, 180 bpm)</td><td class="num">within ±4 ms, 0 missed beats / 10 min</td></tr>
+      <tr><td>RR bias vs reference</td><td>Human, 10–20+ volunteers</td><td class="num">&lt; 2 ms</td></tr>
+      <tr><td>RR 95 % limits of agreement</td><td>Human</td><td class="num">within ±10 ms</td></tr>
+      <tr><td>ln RMSSD, SDNN MAPE</td><td>Human</td><td class="num">&lt; 5–10 %</td></tr>
+      <tr><td>ICC(2,1) for HRV metrics</td><td>Human</td><td class="num">&gt; 0.90</td></tr>
+    </tbody></table></div></div>
+</div></section>
+
+<section id="test"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 5 · Testing the hypothesis</span><h2>Run the real test on open data</h2>
+  <p class="answer"><b>Answer:</b> no open dataset has ECG from diagnosed PD patients. The only open prodromal test is <b>CAP Sleep: 22 RBD vs 16 controls</b>, which is underpowered. Tune on healthy data, freeze the pipeline, pre-register, run once.</p></div>
+  <ul class="findings" data-stage="test"></ul>
+  <div class="cols">
+    <div class="panel"><h3>Subjects needed per group</h3><p class="sub">n ≈ 15.7 / d² (α = 0.05 two-sided, 80 % power). Shaded = range of plausible PD effects.</p><div class="chart" id="chPower"></div></div>
+    <div class="panel"><h3>Datasets</h3><p class="sub">Verified on landing pages unless marked.</p>
+      <div class="tbl"><table><thead><tr><th>Dataset</th><th>What it gives you</th><th>Access</th></tr></thead><tbody id="dsTable"></tbody></table></div></div>
+  </div>
+</div></section>
+
+<section id="claims"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Stage 6 · Claims</span><h2>What you can put in the report</h2>
+  <p class="answer"><b>Answer:</b> claim measurement agreement and the direction and size of an effect in public data. Never claim detection, screening or diagnosis.</p></div>
+  <div class="claims">
+    <div class="can"><h3>You can claim</h3><ul>
+      <li>"The device measures RR intervals with bias X ms and 95 % LoA ±Y ms versus [reference] in n healthy adults."</li>
+      <li>"Device ln RMSSD agrees with the reference within pre-registered limits (ICC, MAPE)."</li>
+      <li>"Our frozen, pre-registered pipeline finds an RBD vs control ln RMSSD difference d = …, 95 % CI …, in CAP Sleep."</li>
+      <li>"Healthy-volunteer HRV from the device falls within published and Autonomic Aging age norms."</li>
+      <li>"The pipeline reproduces the expected direction of the published effect."</li>
+      <li>"Reduced HRV indicates autonomic dysfunction of unknown cause."</li></ul></div>
+    <div class="cannot"><h3>You cannot claim</h3><ul>
+      <li>Any sensitivity, specificity, accuracy or AUC for detecting PD from the device.</li>
+      <li>That AD8232-based HRV is "clinical-grade" or "validated" from the literature, because no such validation exists.</li>
+      <li>That an RBD-proxy result generalises to PD, or that a null result in an underpowered sample rules anything out.</li>
+      <li>Any per-participant "PD-like" score returned to a volunteer.</li>
+      <li>Metrics from simulated or synthetic data presented as model performance.</li>
+      <li>That reduced HRV is specific to PD (MSA, diabetes, drugs, depression and age all lower it).</li></ul></div>
+  </div>
+  <div class="panel" style="margin-top:1.2rem"><h3>Where your project can be original</h3>
+    <ul class="status">
+      <li><span class="chip good">gap</span>A Bland–Altman validation of AD8232-class HRV against a reference. None was found in the literature <a class="cite" href="#ref-54">54</a>.</li>
+      <li><span class="chip good">gap</span>A quantified 1 kHz → 250 Hz interpolation study on Autonomic Aging <a class="cite" href="#ref-38">38</a>.</li>
+      <li><span class="chip good">gap</span>A pre-registered, frozen-pipeline RBD test that reports its wide confidence interval honestly <a class="cite" href="#ref-61">61</a>.</li>
+      <li><span class="chip info">later</span>Challenge measures (HR response to standing, deep-breathing E:I, HR recovery) look at least as promising as resting HRV <a class="cite" href="#ref-14">14</a><a class="cite" href="#ref-20">20</a>.</li>
+    </ul></div>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Decision log</span><h2>Decisions to make, with the evidence behind each</h2>
+  <p>Mark each one as you settle it. Your marks are kept in this browser only. <span class="tally" id="tally"></span></p></div>
+  <div class="decisions" id="decList"></div>
+</div></section>
+
+<section id="verify"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Before you cite</span><h2>Check these first</h2>
+  <p>Open problems in the source trail. Resolve them before quoting the related figures in a submitted report.</p></div>
+  <ul class="verify">
+    <li><span class="chip bad">conflict</span><span>The same UK Biobank 15-s HRV cohort (48,202 / 307) appears as Wang et al. in <i>J Gerontol A</i> <a class="cite" href="#ref-17">17</a> and in <i>Alzheimer's &amp; Dementia</i> <a class="cite" href="#ref-18">18</a> with different figures (HR 1.48 vs 1.63) and a 2025/2026 year mismatch. Quote the <i>J Gerontol</i> figures, read in full text.</span></li>
+    <li><span class="chip bad">conflict</span><span>DOI 10.1038/s41598-023-38782-7 is attributed to "Karabayir" in one note and "Jefferies" in another <a class="cite" href="#ref-31">31</a>. Check the first author on the paper.</span></li>
+    <li><span class="chip warn">missing</span><span>A preprint mentions two large HRV cohorts with "conflicting findings" <a class="cite" href="#ref-22">22</a>. The second cohort was not identified.</span></li>
+    <li><span class="chip warn">missing</span><span>Exact likelihood ratios in the MDS prodromal criteria <a class="cite" href="#ref-27">27</a><a class="cite" href="#ref-28">28</a> could not be extracted; the Berg 2015 DOI was not re-verified.</span></li>
+    <li><span class="chip warn">missing</span><span>CAP Sleep sampling rate is not on the landing page; read it from each EDF header <a class="cite" href="#ref-61">61</a>. Fantasia details are unverified <a class="cite" href="#ref-62">62</a>.</span></li>
+    <li><span class="chip info">re-check</span><span>Standard references (Task Force 1996, Shaffer &amp; Ginsberg, Pan–Tompkins, Ewing 1985, Koo &amp; Li) were cited from their DOIs and not re-read. Spot-check any number you quote.</span></li>
+    <li><span class="chip info">re-check</span><span>The "5 % corrected beats" exclusion rule is common practice, not a validated standard. State it as your pre-set rule.</span></li>
+  </ul>
+</div></section>
+
+<section id="refs"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">Bibliography</span><h2>Every source, with what it supports</h2>
+  <p>Filter by stage or search. Numbers match the citation chips above.</p></div>
+  <div class="bib-tools">
+    <input id="q" type="search" placeholder="Search author, topic, finding…" aria-label="Search references">
+    <div id="stageBtns" style="display:flex;gap:.3rem;flex-wrap:wrap"></div>
+    <span class="count" id="bibCount"></span>
+  </div>
+  <ol class="bib" id="bib"></ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built from <span class="mono">docs/evidence_report.md</span> and the four files in <span class="mono">docs/research_notes/</span>. College research prototype, not a medical device. No figure on this page comes from synthetic data.</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const TAG={full:["good","full text"],snip:["info","abstract / snippet"],canon:["warn","standard ref, not re-checked"],calc:["plain","team calculation"],low:["bad","low rigour"],flag:["bad","citation issue"]};
+const STAGES=[
+ {id:"signal",n:1,t:"What's in the signal?",a:"Three streams; only RR timing is defensible on this hardware.",v:["info","RR-interval instrument"]},
+ {id:"evidence",n:2,t:"What does the evidence say?",a:"Lower short-term RMSSD/HF in PD, years before diagnosis, at group level only.",v:["warn","Group-level only"]},
+ {id:"hardware",n:3,t:"Can this hardware measure it?",a:"Yes at 250 Hz, with R-peak interpolation and dropped-sample checks.",v:["warn","Usable with fixes"]},
+ {id:"validity",n:4,t:"How do we make it valid?",a:"Fixed protocol, pre-set artifact rules, Bland–Altman vs a reference.",v:["good","Clear method"]},
+ {id:"test",n:5,t:"How do we test the hypothesis?",a:"Pre-registered RBD vs control test on open CAP Sleep data.",v:["bad","Underpowered proxy"]},
+ {id:"claims",n:6,t:"What can we claim?",a:"Agreement and effect direction. Never detection or diagnosis.",v:["good","Defined limits"]}];
+
+const R={
+1:["Task Force of ESC/NASPE 1996","HRV standards: 250–500 Hz optimal; interpolation allows lower rates; recording-length conventions","https://doi.org/10.1161/01.CIR.93.5.1043","canon",["signal","hardware"]],
+2:["Shaffer & Ginsberg 2017, Front Public Health","Overview of HRV metrics and norms","https://doi.org/10.3389/fpubh.2017.00258","canon",["signal"]],
+3:["Munoz et al. 2015","RMSSD valid from 10 s; near-perfect agreement with 4–5 min by 120 s (n = 3,387)","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4586373/","full",["signal"]],
+4:["Laborde, Mosley & Thayer 2017, Front Psychol","HRV recording guidelines: ≥5 min rest, 1 min minimum for HF, breathing 9–24/min, avoid LF/HF, visual inspection","https://www.frontiersin.org/articles/10.3389/fpsyg.2017.00213/full","full",["signal","validity"]],
+5:["CMAJ 2015 case report","Parkinsonian tremor artifact mimicking arrhythmia on ECG","https://www.cmaj.ca/content/187/10/E326","snip",["signal"]],
+6:["Ann Transl Med","Tremor artifact on ECG mimicking VT/AF","https://atm.amegroups.org/article/view/17474/html","snip",["signal"]],
+7:["Shaffer A et al. 2026, Biosensors","Dry-electrode wearable: R-peak timing ~1 ms (ICC > 0.99); P-to-R MAE 7.14 ms in cardiac patients","https://doi.org/10.3390/bios16090481","snip",["signal"]],
+8:["Analog Devices AD8232 datasheet","Hand-held circuit (7 Hz HP / 24 Hz LP) 'intended for heart rate only'; filter corners set by board parts","https://www-cce.cldnet.analog.com/media/en/technical-documentation/data-sheets/ad8232.pdf","snip",["signal","hardware"]],
+9:["element14 community 2021","Hobbyist AD8232 test: flattened P waves, motion distortion","https://community.element14.com/challenges-projects/design-challenges/design-for-a-cause-2021/b/blog/posts/vital-care---04-ecg-ad8232-single-lead","low",["signal"]],
+10:["Heimrich et al. 2021, Brain Sci","Meta-analysis, 47 studies, 1,566 PD vs 1,206 controls; RMSSD −0.65, HF −0.79 after outlier removal; nHF no difference; short-term only","https://pmc.ncbi.nlm.nih.gov/articles/PMC8394422/","full",["evidence","validity"]],
+11:["Liu et al. 2025 (Chinese-language)","Smaller meta-analysis: RMSSD SMD −0.84, 17 studies","https://pdf.hanspub.org/acm2025154_3298103517.pdf","snip",["evidence"]],
+12:["PubMed 27772769","18 untreated newly diagnosed PD: lower total spectral power","https://pubmed.ncbi.nlm.nih.gov/27772769/","snip",["evidence"]],
+13:["PMC6336270","fMRI + HRV in 14 de novo PD: impaired central HF modulation","https://pmc.ncbi.nlm.nih.gov/articles/PMC6336270","snip",["evidence"]],
+14:["Suzuki et al. 2024","Tilt RR variation: controls 1.82 %, iRBD 1.13 %, H&Y I PD 1.15 %; correlates with MIBG (r = 0.51)","https://pubmed.ncbi.nlm.nih.gov/38823170/","snip",["evidence","validity"]],
+15:["PMC4886202","No HRV difference between drug-naive and treated PD","https://pmc.ncbi.nlm.nih.gov/articles/PMC4886202","snip",["evidence"]],
+16:["Orimo et al. 1999","MIBG reduced in ~half of H&Y I; bedside reflexes abnormal only at H&Y III–V","https://pubmed.ncbi.nlm.nih.gov/10086697/","snip",["evidence"]],
+17:["Wang et al. 2025, J Gerontol A","UK Biobank 15-s ECG, 48,202 / 307 PD: RMSSD HR 1.18 per unit; bottom quartile 1.48; decline ~10 y pre-diagnosis","https://pmc.ncbi.nlm.nih.gov/articles/PMC12552100","full",["evidence"]],
+18:["Wang, Zhou, Gao & Chen, Alzheimer's & Dementia","Same cohort reported with HR 1.63 for lowest RMSSDc; year 2025/2026 mismatch","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12780526/","flag",["evidence"]],
+19:["Alonso et al. 2015, Ann Neurol (ARIC)","12,162 / 78 PD, 18 y: RMSSD HR 2.1, SDNN HR 2.9; resting HR not associated","https://pubmed.ncbi.nlm.nih.gov/25707861/","snip",["evidence"]],
+20:["van Duijvenboden et al. 2025, Ann Neurol","UK Biobank exercise test, 69,288 / 319: HR 1.3 per 10 bpm less HR recovery, 9.3 y lead","https://pmc.ncbi.nlm.nih.gov/articles/PMC12577668","full",["evidence"]],
+21:["Dommershuijsen et al. 2021, Mov Disord (Rotterdam)","Orthostatic hypotension: linked to prevalent PD (OR 1.88), not incident PD (HR 0.97)","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7891584/","full",["evidence"]],
+22:["medRxiv preprint 2024","Notes two large HRV cohorts with conflicting findings","https://medrxiv.org/content/10.1101/2024.11.08.24316979v1.full-text","snip",["evidence"]],
+23:["Front Physiol 2012","HR parameters did not separate PD from MSA","https://www.frontiersin.org/articles/10.3389/fphys.2012.00034/full","snip",["evidence"]],
+24:["Clin Auton Res 2022","MIBG, not HRV, separates PD from MSA","https://link.springer.com/content/pdf/10.1007/s10286-022-00853-6.pdf","snip",["evidence"]],
+25:["Ruppert et al. 2025, Eur J Neurol","Deceleration capacity lower in MSA/PSP, not significantly in PD (n ≈ 10/group)","https://doi.org/10.1111/ene.70395","snip",["evidence"]],
+26:["Li C et al. 2026, PRDOA","Nocturnal PSG: higher HF in PD during sleep, opposite of daytime","https://doi.org/10.1016/j.prdoa.2026.100483","snip",["evidence","test"]],
+27:["Heinzel et al. 2019, Mov Disord","Updated MDS prodromal criteria: no HRV/ECG marker","https://www.pubmed.gov/31412427/","snip",["evidence"]],
+28:["Berg et al. 2015 (UPenn copy)","Original MDS prodromal research criteria","https://www.med.upenn.edu/digitalneuropathologylab/assets/user-content/documents/educational-resources/mds-research-criteria-for-prodromal-parkinson's-disease.pdf","flag",["evidence"]],
+29:["Rabkin review","QTc longer in PD across 7 controlled studies","https://pmc.ncbi.nlm.nih.gov/articles/PMC5865301","snip",["evidence"]],
+30:["PMC8037693","Prolonged QTc 12.9 % (Bazett) vs 4.0 % (Framingham) in the same 101 PD patients","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8037693/","snip",["evidence"]],
+31:["Karabayir et al. 2023, Sci Rep (author to check)","10-s 12-lead ECG CNN, externally validated AUC 0.67","https://doi.org/10.1038/s41598-023-38782-7","flag",["evidence"]],
+32:["Yoo et al. 2023, J Parkinsons Dis","AUROC 0.924, but ECGs split randomly (same patient in train and test)","https://doi.org/10.3233/jpd-223549","snip",["evidence"]],
+33:["Akbilgic et al. 2020, Sci Rep (HAAS)","CV AUC 0.835 on 60 men; feature selection on full data","https://pmc.ncbi.nlm.nih.gov/articles/PMC7347531/","snip",["evidence"]],
+34:["Jiang et al. 2026, Biosensors","84 % ECG-only accuracy, 25 vs 25, split scheme unstated","https://doi.org/10.3390/bios16070381","snip",["evidence"]],
+35:["Wolber et al. 2026, BMC Med Inform","73.7 % of PD remote-monitoring ML studies at high risk of bias","https://doi.org/10.1186/s12911-026-03495-0","snip",["evidence"]],
+36:["Kwon et al. 2018","Downsampled 1 kHz ECG: excellent HRV concordance at 250 Hz","https://pmc.ncbi.nlm.nih.gov/articles/PMC6085204","snip",["hardware"]],
+37:["Ellis et al. 2015","R-peak interpolation keeps HRV valid well below 100 Hz","https://smcnus.comp.nus.edu.sg/archive/pdf/2014-2016/2015_HRV.pdf","snip",["hardware"]],
+38:["PhysioNet: Autonomic Aging","1,121 healthy, 18–92 y, lead II at 1 kHz, ~19 min supine; ODbL","https://physionet.org/content/autonomic-aging-cardiovascular/1.0.0/","full",["hardware","test"]],
+39:["Espressif ESP-FAQ: ADC","ADC and Wi-Fi radio are coupled; turn Wi-Fi off for precise reads","https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/adc.html","snip",["hardware"]],
+40:["esp8266/Arduino issue #1634","analogRead loops interfering with Wi-Fi","https://github.com/esp8266/Arduino/issues/1634","low",["hardware"]],
+41:["esp8266.com forum","ADC non-linearity reports","https://esp8266.com/viewtopic.php?p=87310","low",["hardware"]],
+42:["Pan & Tompkins 1985, IEEE TBME","Classic QRS detector, 99.3 % on MIT-BIH","https://doi.org/10.1109/TBME.1985.325532","canon",["hardware"]],
+43:["Elgendi 2013, PLoS One","QRS detector, F1 99.82 %","https://doi.org/10.1371/journal.pone.0073557","canon",["hardware"]],
+44:["Porr & Macfarlane 2024","Jitter + F-score benchmark: detectors range 50–100 % on noisy data","https://doaj.org/article/388478f31cdd4bcd94cb875f5907cf60","snip",["hardware"]],
+45:["JF-ECG-Benchmark (GitHub)","Open benchmark code for detector timing precision","https://github.com/berndporr/JF-ECG-Benchmark","snip",["hardware"]],
+46:["NeuroKit2 ECG benchmark","Detector comparison on GUDB and MIT-BIH","https://neuropsychology.github.io/NeuroKit/studies/ecg_benchmark.html","snip",["hardware"]],
+47:["Makowski et al. 2021, Behav Res Methods","NeuroKit2 toolbox paper","https://doi.org/10.3758/s13428-020-01516-y","canon",["hardware"]],
+48:["JKNA appendix table","Ewing cut-offs: deep-breathing ΔHR ≥15 bpm, 30:15 ≥1.04","https://www.jkna.org/upload/media/jkna-39-2Suppl-60-app1.pdf","snip",["validity"]],
+49:["PMC4723231 table","Secondary table of autonomic test norms","https://pmc.ncbi.nlm.nih.gov/articles/PMC4723231/table/T4-ad-7-1-28","snip",["validity"]],
+50:["Ewing et al. 1985, Diabetes Care","Original cardiovascular autonomic test battery","https://doi.org/10.2337/diacare.8.5.491","canon",["validity"]],
+51:["Ludin 1987","E:I ratio lower in PD; 30:15 and Valsalva not different","https://boris.unibe.ch/69852/1/Ludin1987_Article_AutonomicDisturbancesAndCardio.pdf","snip",["validity"]],
+52:["Lipponen & Tarvainen 2019, J Med Eng Technol","Kubios beat correction: 100 % of simulated errors found, < 2 % HRV error (authors' COI)","https://informahealthcare.com/doi/abs/10.1080/03091902.2019.1640306","snip",["validity","hardware"]],
+53:["Quigley et al. 2024, Psychophysiology","SPR guidelines: report beat rejection, interpolation, % excluded","https://pmc.ncbi.nlm.nih.gov/articles/PMC11539922/","snip",["validity"]],
+54:["ResearchGate: AD8232 arrhythmia detection","Only AD8232 'validation' found: 90–96 % matching, no visible methods","https://www.researchgate.net/publication/395336619_Arrhythmia_Detection_using_AD8232_ECG_Sensor","low",["validity","claims"]],
+55:["Shaffer, Meehan & Zerr 2020, Front Neurosci","Correlation can't establish validity; use Bland–Altman with a priori limits","https://www.frontiersin.org/journals/neuroscience/articles/10.3389/fnins.2020.594880/full","full",["validity"]],
+56:["Gilgen-Ammann et al. 2019","Polar H10: 99.6 % correct RR vs 94.6 % Holter, r = 0.997","https://pubmed.ncbi.nlm.nih.gov/31004219/","snip",["validity"]],
+57:["Schaffarczyk et al. 2022, Sensors","Polar H10 vs 12-channel ECG: close linear HRV agreement at rest","https://www.mdpi.com/1424-8220/22/17/6536","snip",["validity"]],
+58:["Koo & Li 2016, J Chiropr Med","ICC interpretation bands (> 0.90 excellent)","https://doi.org/10.1016/j.jcm.2016.02.012","canon",["validity"]],
+59:["PhysioNet: PADS","469 participants, smartwatch IMU only, no ECG/PPG","https://physionet.org/content/parkinsons-disease-smartwatch/1.0.0/","full",["test"]],
+60:["PhysioNet: inipdmsa","PD/MSA insulin trial, tables only, no ECG","https://physionet.org/content/inipdmsa/","full",["test"]],
+61:["PhysioNet: CAP Sleep Database","108 PSGs with EKG; 22 RBD, 16 controls; no PD; ODC-By","https://physionet.org/content/capslpdb/1.0.0/","full",["test","claims"]],
+62:["PhysioNet: Fantasia","20 young, 20 elderly healthy, ~120 min ECG (details unverified)","https://physionet.org/content/fantasia/","snip",["test"]],
+63:["PPMI data access guidelines","De novo PD; supine/standing HR and BP; raw ECG unconfirmed","https://www.ppmi-info.org/sites/default/files/docs/PPMI%20Data%20Access%20Guidelines.pdf","snip",["test"]],
+64:["NSRR forum (sleepdata.org)","SHHS / MrOS reportedly have PD variables; counts unverified","https://sleepdata.org/replies/703","low",["test"]],
+65:["Yang et al. 2021, J Clin Sleep Med","iRBD: reduced HRV in 5-min lead-II epochs across N2, wake, REM","https://pmc.ncbi.nlm.nih.gov/articles/PMC7927324","full",["test"]],
+66:["Shaffer & Ginsberg 2017, Table 6","Reproduces Nunan norms: RMSSD 42 ± 15 ms","https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/table/T6","full",["test"]],
+67:["Nunan et al. 2010, PACE","Short-term HRV norms from 44 studies, 21,438 people","https://pubmed.ncbi.nlm.nih.gov/20663071/","snip",["test"]],
+68:["Voss et al. 2015, PLoS One","KORA, 1,906 healthy: RMSSD and HF fall with age; sex differences vanish > 54 y","https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118308","full",["test"]]};
+
+const F={
+signal:[
+ ["Three information streams: RR-interval timing (HRV), beat morphology (PR, QRS, QT), and \"contaminants\" (breathing modulation, tremor/EMG).",[1,2],"canon"],
+ ["Recording length decides validity. RMSSD is valid from a single 10-s strip and near-perfect versus 5 min by 120 s (n = 3,387).",[3],"full"],
+ ["HF needs ≥1 min. VLF, triangular index, DFA α2, multiscale entropy and heart-rate turbulence need 20 min to 24 h, so they are out of reach.",[4,1],"full"],
+ ["Morphology degrades on cheap hardware: P-to-R error 7.14 ms in a dry-electrode validation, and the AD8232 hand-held circuit is \"intended for heart rate only\". Don't rely on QT, PR or P waves.",[7,8,9],"snip"],
+ ["Parkinsonian rest tremor (4–6 Hz) appears in limb leads strongly enough to mimic VT or AF. It has never been validated as a PD feature: exploratory only.",[5,6],"snip"]],
+evidence:[
+ ["Best meta-analysis (47 studies, 2,772 people): after removing outliers, RMSSD SMD −0.65, HF −0.79, pNN50 −0.59; heterogeneity still I² ≈ 65 %.",[10],"full"],
+ ["HF looks large raw (−1.38) but shrinks to −0.46 (n.s.) after trim-and-fill: publication bias. Normalised HF shows no difference, so avoid LF/HF and n.u.",[10],"full"],
+ ["Short-term RMSSD differs (−0.99) while 24-h Holter RMSSD does not (−0.05). Minutes-long bench recordings are the right tool.",[10],"full"],
+ ["The pooled patients were not early-stage: mean age 65, 5.8 years' disease, H&Y 2.2. Only 13 of 47 studies excluded heart disease, diabetes and autonomic drugs.",[10],"full"],
+ ["Early PD: during head-up tilt, RR variation was already low at H&Y I (1.15 %) and in iRBD (1.13 %) vs controls (1.82 %). Counter-evidence exists.",[14,12,13,15,16],"snip"],
+ ["Prodromal cohorts see lower HRV or slower HR recovery 9–18 years before diagnosis (ARIC, UK Biobank). Resting heart rate alone is not predictive.",[19,17,20],"full"],
+ ["Not specific: HRV is also low in MSA, PSP, diabetes, depression and with many drugs; HRV does not separate PD from MSA. The MDS prodromal criteria include no ECG marker.",[23,24,25,27,28],"snip"],
+ ["Direction depends on state: during sleep, HF can be higher in PD. QTc prolongation swings from 12.9 % to 4.0 % depending on the correction formula.",[26,29,30],"snip"],
+ ["ML ceiling: the only externally validated ECG model reached AUC 0.67. Higher scores come from record-level splits or tiny samples; 73.7 % of PD remote-monitoring ML studies are high risk of bias.",[31,32,33,34,35],"snip"]],
+hardware:[
+ ["250 Hz is the low end of acceptable for HRV. Downsampling studies show excellent concordance at 250 Hz, and interpolation keeps HRV valid even below 100 Hz.",[1,4,36,37],"snip"],
+ ["4 ms rounding adds ~1.15 ms error per R peak and always inflates RMSSD: +4 % at 10 ms, +15 % at 5 ms. Parabolic interpolation over 3 samples fixes it in a few lines.",[],"calc"],
+ ["The ESP8266 ADC is coupled to the Wi-Fi radio and is non-linear near zero. Amplitude errors barely matter for HRV; timing does.",[39,40,41],"snip"],
+ ["Dropped serial lines shorten an RR interval; a missed beat doubles one. Add a sample counter to each line and reject recordings with gaps or rate off by > ±0.1 %. 115,200 baud leaves ~4× headroom for \"counter,value\".",[],"calc"],
+ ["Detectors all score > 99 % on clean MIT-BIH, but on noisy single-lead data their timing precision ranges 50–100 %. Run ≥2 detectors and score them on ≥1,000 hand-checked beats from your own recordings.",[42,43,44,45,46,47],"snip"]],
+validity:[
+ ["Breathing: Heimrich recommends a fixed rate; Laborde prefers spontaneous breathing within 9–24/min. Compromise: spontaneous at rest (check with ECG-derived respiration), paced only in the deep-breathing test.",[10,4],"full"],
+ ["Primary metric ln(RMSSD), heart-rate corrected as UK Biobank did; ln(HF) and SD1 as secondary. Log age, sex, BMI, beta-blockers, diabetes, and medication timing for any PD participant.",[4,17],"full"],
+ ["Artifact rules fixed in advance: automatic (Kubios-style) correction plus visual inspection; exclude any 5-min segment with > 5 % corrected beats or a gap > 2 s. Report % corrected by group.",[52,4,53],"snip"],
+ ["Use chest Lead II for everyone. Tremor adds artifact to hand electrodes, and unequal artifact rates alone could fake a \"PD effect\".",[5,4],"snip"],
+ ["No peer-reviewed AD8232 HRV validation exists, so your own Bland–Altman study is the only validity evidence you can cite. Correlation is not enough.",[54,55],"full"],
+ ["Polar H10 is a practical reference: 99.6 % correct RR detection vs 94.6 % for a Holter, r = 0.997, and close agreement with 12-channel ECG at rest.",[56,57],"snip"],
+ ["Safety first: laptop on battery with charger and mains peripherals unplugged (or a medical USB isolator), ≥10 kΩ series resistors per lead, no pacemaker/ICD participants, ethics approval before recording anyone else.",[],"calc"]],
+test:[
+ ["No open dataset has raw ECG from diagnosed PD patients plus controls. PhysioNet PD sets are gait, tremor, keystroke or smartwatch IMU.",[59,60],"full"],
+ ["CAP Sleep (22 RBD vs 16 controls) is the only open prodromal proxy. It's sleep data, so state the hypothesis per sleep stage.",[61,65,26],"full"],
+ ["Power: d = 0.65 needs ~38 per group, d = 0.5 ~63, d = 0.4 ~98. CAP has only 35–45 % power, so declare in advance that a null result is inconclusive.",[10],"calc"],
+ ["Pre-register one primary hypothesis (H1: ln RMSSD lower in RBD than controls), with Holm or Benjamini–Hochberg correction for secondary metrics. Tune the pipeline on healthy data only, freeze it on OSF, run H1 once.",[38,62],"calc"],
+ ["The biggest leakage risk here is device/site confounding: AD8232 volunteers vs archive PD data trains a model to recognise the hardware. Never use mixed sources for between-group inference; split any classifier by subject.",[],"calc"],
+ ["Norms: Nunan pooled short-term RMSSD 42 ± 15 ms; Voss shows RMSSD and HF falling with age. Norms from Autonomic Aging through your own pipeline are more comparable.",[66,67,68,38],"full"]]};
+
+const FEAT=[
+ ["Mean HR / RR","Net sympatho-vagal state","~10 s",["warn","yes, not informative for PD"]],
+ ["RMSSD, pNN50, SD1","Beat-to-beat vagal modulation","10 s; 1–5 min stable",["good","primary feature"]],
+ ["SDNN, SD2","Total variability","5 min, equal lengths",["good","yes"]],
+ ["HF power 0.15–0.40 Hz","Respiratory sinus arrhythmia","≥1 min",["good","yes, check breathing"]],
+ ["LF, LF/HF, n.u.","Baroreflex mix; 'balance' contested","≥2 min",["warn","LF only; avoid LF/HF"]],
+ ["SampEn, DFA α1","Complexity","~200+ beats, 5 min",["info","exploratory"]],
+ ["Deceleration capacity","Vagal (phase-rectified)","5–30 min",["warn","marginal"]],
+ ["VLF, ULF, DFA α2, MSE","Slow regulation","20 min–24 h",["bad","no"]],
+ ["Heart-rate turbulence","Baroreflex after PVCs","Holter",["bad","no"]],
+ ["QT/QTc, PR, P wave","Conduction, repolarisation","clean beats",["bad","not reliable"]],
+ ["Ewing E:I, 30:15","Cardiovagal reflexes","1 min / ~30 beats",["good","yes, RR-only"]],
+ ["ECG-derived respiration","Breathing rate","30–60 s",["good","quality check"]],
+ ["Tremor-band residual power","Rest tremor / EMG","minutes",["info","exploratory, unvalidated"]]];
+
+const DS=[
+ ["CAP Sleep",61,"22 RBD + 16 controls, EKG channel","Open"],
+ ["Autonomic Aging",38,"1,121 healthy, 1 kHz lead II; norms + 250 Hz test","Open"],
+ ["Fantasia",62,"40 healthy, ~250 Hz (unverified)","Open"],
+ ["UK Biobank",17,"15-s & exercise ECG, incident PD","Application + fee"],
+ ["PPMI",63,"De novo PD, lying/standing HR; ECG unconfirmed","DUA + committee"],
+ ["NSRR (SHHS, MrOS)",64,"Sleep ECG, PD counts unverified","Data request"],
+ ["PADS",59,"No ECG (IMU only)","Not usable"]];
+
+const DEC=[
+ ["d1","Primary outcome metric","ln(RMSSD) from a 5-min rest segment, heart-rate corrected; ln(HF) and SD1 secondary.","LF/HF, normalised units, SDNN as primary.","Short-term RMSSD is the most consistent PD finding; nHF shows no difference; LF/HF is contested.",[10,4,17,19]],
+ ["d2","Electrode placement","Chest Lead II (under each clavicle, reference lower left ribs, gel Ag/AgCl) for every recording.","Hand/wrist electrodes, used only for demos with the artifact rate reported.","Tremor artifact on limb leads can create a fake group difference.",[5,6,4]],
+ ["d3","Recording protocol","Acclimatise 5 min → 10 min supine rest → 1 min deep breathing at 6/min → 3 min active stand.","Seated rest (never mix postures); add Valsalva only with BP monitoring and ethics approval.","A standing challenge exposed deficits at H&Y I and in iRBD; E:I ratio is the Ewing test most affected in PD.",[4,14,48,51]],
+ ["d4","Firmware timing integrity","Hardware-timer sampling, Wi-Fi off, \"counter,value\" per line; host rejects gaps or rate off by > ±0.1 %.","Current micros() loop without a counter: silent drops corrupt RR intervals.","Timing errors, not amplitude, are what distort HRV on the ESP8266.",[39,1]],
+ ["d5","R-peak detection","NeuroKit2 detectors + parabolic interpolation; benchmark ≥2 detectors on ≥1,000 hand-checked beats.","A single detector without interpolation.","4 ms rounding inflates RMSSD up to 15 % at low values; detectors diverge on noisy data.",[1,36,37,44,46]],
+ ["d6","Artifact and ectopic rules","Kubios-style correction + visual check; exclude segments > 5 % corrected or with gaps > 2 s.","Fully automatic correction with no inspection.","Guidelines ask for documented rules; one threshold setting caused an 11 % error.",[52,4,53]],
+ ["d7","Reference device for validation","Polar H10 recorded simultaneously (or a clinical ECG); Bland–Altman, ICC(2,1), MAPE against pre-set limits.","Correlation only, or comparing against literature values.","No AD8232 HRV validation exists; correlation can't establish validity.",[56,57,55,58]],
+ ["d8","Hypothesis test dataset","CAP Sleep RBD vs controls, pipeline tuned on Autonomic Aging/Fantasia, frozen and pre-registered on OSF.","Recruiting PD patients yourself (needs ~40–100 per group plus ethics).","No open PD ECG exists; CAP is the only open prodromal proxy.",[61,38,62,65]],
+ ["d9","Path to real PD data","Ask a supervisor about a PPMI or UK Biobank application, with challenge-based hypotheses (HR response to standing, HR recovery).","Stay on open data only.","Challenge measures look at least as promising as resting HRV for prodromal PD.",[63,20,14]],
+ ["d10","Safety and ethics","Battery-only laptop (or medical USB isolator), ethics/IRB decision before recording others, no per-person PD score.","—","Patient-connected circuits must never touch mains; participants must not receive a diagnosis.",[]]];
+
+const $=s=>document.querySelector(s);
+const cites=a=>a.map(n=>`<a class="cite" href="#ref-${n}" data-tip="${esc(R[n][0])}">${n}</a>`).join("");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+const chip=(k,l)=>`<span class="chip ${k}">${l}</span>`;
+
+// ECG trace in the hero
+(function(){let d="M0 52",x=0;const beat=[[18,52],[26,46],[34,52],[44,52],[48,58],[54,8],[60,70],[66,52],[86,52],[100,40],[114,52],[150,52]];
+ while(x<1000){for(const [dx,y] of beat)d+=` L${x+dx} ${y}`;x+=150}$("#ecgpath").setAttribute("d",d)})();
+
+// flow
+$("#flow").innerHTML=STAGES.map(s=>{const n=Object.values(R).filter(r=>r[4].includes(s.id)).length;
+ return `<a class="node" href="#${s.id}"><span class="step">STAGE ${s.n}</span><h3>${s.t}</h3><p>${s.a}</p><div class="meta">${chip(s.v[0],s.v[1])}<span class="chip plain">${n} sources</span></div></a>`}).join("");
+
+// findings
+document.querySelectorAll(".findings").forEach(ul=>{ul.innerHTML=F[ul.dataset.stage].map(([t,refs,tag])=>
+ `<li><div>${esc(t)} ${cites(refs)}</div><div class="tags">${chip(TAG[tag][0],TAG[tag][1])}</div></li>`).join("")});
+
+$("#featTable tbody").innerHTML=FEAT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]}</td><td>${chip(r[3][0],r[3][1])}</td></tr>`).join("");
+$("#dsTable").innerHTML=DS.map(d=>`<tr><td><b>${d[0]}</b> ${cites([d[1]])}</td><td>${d[2]}</td><td>${d[3]}</td></tr>`).join("");
+
+// tooltip
+const tip=$("#tip");
+document.addEventListener("pointerover",e=>{const t=e.target.closest("[data-tip]");if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.tip;tip.style.opacity=1});
+document.addEventListener("pointermove",e=>{if(tip.style.opacity==="1"){const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;tip.style.left=x+"px";tip.style.top=(e.clientY+14)+"px"}});
+
+// dot + CI chart
+function dotChart(el,rows,o){
+ const W=640,L=210,Rp=70,rowH=30,top=10,H=top+rows.length*rowH+34;
+ const sx=v=>{const a=o.log?Math.log(v):v,lo=o.log?Math.log(o.min):o.min,hi=o.log?Math.log(o.max):o.max;return L+(a-lo)/(hi-lo)*(W-L-Rp)};
+ let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+ g+=`<line class="refl" x1="${sx(o.ref)}" x2="${sx(o.ref)}" y1="${top-4}" y2="${H-30}"/>`;
+ rows.forEach((r,i)=>{const y=top+i*rowH+rowH/2,has=r.lo!=null;
+  const t=`${r.label}: ${r.est}${has?` (95% CI ${r.lo} to ${r.hi})`:" (CI not extracted)"}${r.note?" · "+r.note:""}`;
+  g+=`<g class="row" data-tip="${esc(t)}"><rect class="row-hl" x="0" y="${y-rowH/2}" width="${W}" height="${rowH}" rx="4"/>`;
+  g+=`<text class="lbl" x="${L-12}" y="${y+4}" text-anchor="end">${esc(r.label)}</text>`;
+  if(has)g+=`<line class="ci" x1="${sx(r.lo)}" x2="${sx(r.hi)}" y1="${y}" y2="${y}"/>`;
+  g+=`<circle class="pt ${r.flag?"flag":has?"":"open"}" cx="${sx(r.est)}" cy="${y}" r="5.5"/>`;
+  g+=`<text class="val" x="${W-Rp+10}" y="${y+4}">${r.est}</text><rect class="hit" x="0" y="${y-rowH/2}" width="${W}" height="${rowH}"/></g>`});
+ const ay=H-26;g+=`<line class="axis" x1="${L}" x2="${W-Rp}" y1="${ay}" y2="${ay}"/>`;
+ o.ticks.forEach(t=>{g+=`<line class="axis" x1="${sx(t)}" x2="${sx(t)}" y1="${ay}" y2="${ay+4}"/><text x="${sx(t)}" y="${ay+17}" text-anchor="middle">${t}</text>`});
+ if(o.leftNote)g+=`<text x="${L}" y="${H-1}" font-size="11">${o.leftNote}</text>`;
+ if(o.rightNote)g+=`<text x="${W-Rp}" y="${H-1}" text-anchor="end" font-size="11">${o.rightNote}</text>`;
+ el.innerHTML=g+"</svg>"+dataTable(rows,o.unit);
+}
+function dataTable(rows,unit){return `<details class="data"><summary>Show data table</summary><div class="tbl"><table><thead><tr><th>Measure</th><th>${unit}</th><th>95 % CI</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="num">${r.est}</td><td class="num">${r.lo!=null?r.lo+" to "+r.hi:"—"}</td><td>${esc(r.note||"")}</td></tr>`).join("")}</tbody></table></div></details>`}
+
+dotChart($("#chForest"),[
+ {label:"HF power, raw",est:-1.38,lo:-2.17,hi:-0.58,note:"I² 91 %, Egger significant"},
+ {label:"HF, trim-and-fill",est:-0.46,note:"not significant after bias correction"},
+ {label:"RMSSD, raw",est:-0.58,lo:-1.18,hi:0.02,note:"p = 0.059"},
+ {label:"pNN50, raw",est:-0.46,note:"not significant"},
+ {label:"HF, outliers removed",est:-0.79,lo:-1.13,hi:-0.45,note:"I² ≈ 65 %"},
+ {label:"RMSSD, outliers removed",est:-0.65,lo:-0.97,hi:-0.32},
+ {label:"pNN50, outliers removed",est:-0.59,lo:-1.06,hi:-0.12},
+ {label:"RMSSD, short-term only",est:-0.99,note:"< 1 h recordings"},
+ {label:"RMSSD, 24-h Holter",est:-0.05,note:"no difference"},
+ {label:"Normalised HF",est:0.06,note:"≈ 0.04–0.08, no difference"}],
+ {min:-2.4,max:0.4,ref:0,ticks:[-2,-1.5,-1,-0.5,0],unit:"SMD",leftNote:"← lower in PD",rightNote:"higher in PD →",aria:"Forest plot of PD versus control HRV effect sizes from Heimrich 2021"});
+
+dotChart($("#chCohort"),[
+ {label:"ARIC · SDNN Q1 vs Q4",est:2.9,lo:1.4,hi:6.1,note:"2-min ECG, 78 cases, 18 y"},
+ {label:"ARIC · RMSSD Q1 vs Q4",est:2.1,lo:1.0,hi:4.3},
+ {label:"UKB · RMSSD bottom quartile",est:1.48,note:"15-s ECG, 307 cases"},
+ {label:"UKB · HR recovery /10 bpm",est:1.3,lo:1.1,hi:1.4,note:"exercise test, 9.3 y lead"},
+ {label:"UKB · RMSSD per log unit",est:1.18},
+ {label:"Rotterdam · orthostatic hypot.",est:0.97,note:"incident PD, not associated"}],
+ {min:0.8,max:7,log:true,ref:1,ticks:[1,1.5,2,3,5],unit:"Hazard ratio",leftNote:"",rightNote:"higher future PD risk →",aria:"Hazard ratios for future Parkinson's from prodromal cohorts, log scale"});
+
+dotChart($("#chML"),[
+ {label:"Karabayir 2023 · external test",est:0.67,note:"10-s 12-lead CNN, second hospital, 29 cases"},
+ {label:"Akbilgic 2020 · CV, n = 60",est:0.835,flag:true,note:"feature selection on all data"},
+ {label:"Yoo 2023 · random ECG split",est:0.924,flag:true,note:"same patient in train and test"}],
+ {min:0.45,max:1,ref:0.5,ticks:[0.5,0.6,0.7,0.8,0.9,1],unit:"AUC",leftNote:"chance",rightNote:"",aria:"AUC of published ECG models for Parkinson's by study design"});
+
+// power curve
+(function(){const el=$("#chPower"),W=640,H=300,L=56,Rr=20,T=14,B=44;
+ const xs=d=>L+(d-0.3)/(1.0-0.3)*(W-L-Rr),ys=n=>T+(1-n/180)*(H-T-B);
+ let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Required subjects per group versus effect size">`;
+ g+=`<rect class="band" x="${xs(0.4)}" y="${T}" width="${xs(0.8)-xs(0.4)}" height="${H-T-B}"/>`;
+ [0,40,80,120,160].forEach(n=>{g+=`<line class="axis" x1="${L}" x2="${W-Rr}" y1="${ys(n)}" y2="${ys(n)}" opacity=".6"/><text x="${L-8}" y="${ys(n)+4}" text-anchor="end">${n}</text>`});
+ [0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0].forEach(d=>{g+=`<text x="${xs(d)}" y="${H-B+18}" text-anchor="middle">${d.toFixed(1)}</text>`});
+ g+=`<text x="${(L+W-Rr)/2}" y="${H-6}" text-anchor="middle">effect size d (Cohen)</text>`;
+ let p="";for(let d=0.3;d<=1.0001;d+=0.01){const n=15.7/(d*d);p+=(p?"L":"M")+xs(d).toFixed(1)+" "+ys(Math.min(n,180)).toFixed(1)}
+ g+=`<path class="line" d="${p}"/>`;
+ g+=`<line class="refl" x1="${L}" x2="${W-Rr}" y1="${ys(16)}" y2="${ys(16)}"/><text x="${W-Rr}" y="${ys(16)-6}" text-anchor="end">CAP Sleep: 16 controls / 22 RBD</text>`;
+ [[0.4,98],[0.5,63],[0.65,38]].forEach(([d,n])=>{g+=`<g data-tip="d = ${d}: about ${n} per group"><circle class="pt" cx="${xs(d)}" cy="${ys(n)}" r="6"/><text class="val" x="${xs(d)+10}" y="${ys(n)-8}">${n}</text><circle class="hit" cx="${xs(d)}" cy="${ys(n)}" r="16"/></g>`});
+ g+=`<text x="${xs(0.6)}" y="${T+14}" text-anchor="middle" font-size="11">plausible PD effect range</text>`;
+ el.innerHTML=g+"</svg>";})();
+
+// decisions (state per viewer)
+let state={};try{state=JSON.parse(localStorage.getItem("pd-dec")||"{}")}catch(e){}
+function renderDec(){
+ $("#decList").innerHTML=DEC.map(([id,t,rec,alt,why,refs])=>{const s=state[id]||"";
+  return `<div class="dec"><h3>${t}</h3><div class="ctl"><button class="a" id="b-${id}-a" aria-pressed="${s==="a"}" data-id="${id}" data-v="a">Adopt</button><button class="r" id="b-${id}-r" aria-pressed="${s==="r"}" data-id="${id}" data-v="r">Revisit</button></div>
+  <div class="body"><p class="rec"><b>Recommended:</b> ${esc(rec)}</p><p class="alt">Alternative: ${esc(alt)}</p><p class="why">Why: ${esc(why)} ${cites(refs)}</p></div></div>`}).join("");
+ const a=Object.values(state).filter(v=>v==="a").length,r=Object.values(state).filter(v=>v==="r").length;
+ $("#tally").textContent=`· ${a} adopted · ${r} to revisit · ${DEC.length-a-r} open`;
+}
+$("#decList").addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const {id,v}=b.dataset;state[id]=state[id]===v?"":v;try{localStorage.setItem("pd-dec",JSON.stringify(state))}catch(e){}renderDec()});
+renderDec();
+
+// bibliography
+let stageF="all";
+$("#stageBtns").innerHTML=[["all","All"],...STAGES.map(s=>[s.id,s.n+" "+s.id])].map(([k,l])=>`<button id="sf-${k}" data-k="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("#stageBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;stageF=b.dataset.k;document.querySelectorAll("#stageBtns button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderBib()});
+$("#q").addEventListener("input",renderBib);
+function renderBib(){const q=$("#q").value.toLowerCase();let c=0;
+ $("#bib").innerHTML=Object.entries(R).map(([n,[a,s,u,tag,st]])=>{
+  if(stageF!=="all"&&!st.includes(stageF))return"";if(q&&!(a+" "+s+" "+u).toLowerCase().includes(q))return"";c++;
+  return `<li id="ref-${n}"><span class="n">[${n}]</span><div class="t"><b>${esc(a)}</b><span class="s">${esc(s)}</span><a href="${u}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//,""))}</a></div><div class="stg">${chip(TAG[tag][0],TAG[tag][1])}${st.map(x=>`<span class="chip plain">${STAGES.find(z=>z.id===x)?.n??"6"}</span>`).join("")}</div></li>`}).join("");
+ $("#bibCount").textContent=`${c} of ${Object.keys(R).length}`;}
+renderBib();
+// citation clicks: make sure the target is visible even when filtered
+document.addEventListener("click",e=>{const a=e.target.closest('a.cite');if(!a)return;if(stageF!=="all"||$("#q").value){stageF="all";$("#q").value="";document.querySelectorAll("#stageBtns button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k==="all"));renderBib()}});
+</script>

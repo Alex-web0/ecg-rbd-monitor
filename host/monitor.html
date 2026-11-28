@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECG Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;600;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* Calm clinical style. Offline, the Red Hat fonts fall back to the system ones. */
+:root {
+  color-scheme: light;
+  --bg: #edf2f1; --panel: #ffffff; --panel2: #f5f8f7; --line: #dbe3e1; --line2: #c3cfcc;
+  --ink: #0f2a2e; --dim: #4c6266; --faint: #879a9c; --paper: #fbfdfc;
+  --brand: #0e7c7b; --brand-d: #0a6564; --brand-bg: #e1f1f0;
+  --ecg: #11875d; --rmssd: #2a62b8; --sdnn: #7a4fc0;
+  --low: #11875d; --watch: #c27400; --high: #d23f45;
+  --low-bg: #e5f4ec; --watch-bg: #fdf1dd; --high-bg: #fce8e8;
+  --display: "Red Hat Display", system-ui, sans-serif;
+  --sans: "Red Hat Text", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --mono: "Red Hat Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.label { font: 600 12.5px/1.2 var(--sans); color: var(--dim); }
+.title { font: 600 15.5px/1.2 var(--display); color: var(--ink); }
+
+/* header */
+header { display: flex; align-items: center; gap: 12px; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand .mark { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; }
+.brand .mark svg { width: 22px; height: 22px; }
+.brand b { display: block; font: 700 18px/1.15 var(--display); }
+.brand small { color: var(--faint); font-size: 12px; }
+header .spacer { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 9px; background: var(--panel2);
+        font: 600 12.5px var(--sans); white-space: nowrap; color: var(--dim); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.chip.live { color: var(--ecg); background: var(--low-bg); } .chip.live .dot { background: var(--ecg); }
+.chip.mock { color: #8a5300; background: var(--watch-bg); } .chip.mock .dot { background: var(--watch); }
+.chip.off { color: var(--high); background: var(--high-bg); } .chip.off .dot { background: var(--high); animation: blink 1s steps(2) infinite; }
+.chip.rec { color: #fff; background: var(--high); } .chip.rec .dot { background: #fff; animation: blink 1s steps(2) infinite; }
+.sound { display: flex; padding: 3px; gap: 2px; border-radius: 11px; background: var(--panel2); border: 1px solid var(--line); }
+.sound button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+                font: 600 12.5px var(--sans); color: var(--faint); cursor: pointer; }
+.sound button svg { width: 15px; height: 15px; }
+.sound button[aria-pressed="true"] { background: var(--panel); color: var(--brand); box-shadow: 0 1px 2px rgba(15, 42, 46, .12); }
+.lockhint { color: var(--watch); font-size: 12px; max-width: 120px; line-height: 1.2; }
+#clock { font: 600 20px var(--display); font-variant-numeric: tabular-nums; min-width: 84px; text-align: right; }
+
+/* alarm bar */
+.alarm { display: none; align-items: center; gap: 12px; padding: 9px 18px; font-size: 14px; }
+.alarm.show { display: flex; }
+.alarm b { font: 700 15px var(--display); letter-spacing: .04em; }
+.alarm .spacer { flex: 1; }
+.alarm .sev { width: 10px; height: 10px; border-radius: 50%; background: currentColor; animation: blink 1s steps(2) infinite; }
+.alarm.high { background: var(--high); color: #fff; }
+.alarm.medium { background: var(--watch); color: #fff; }
+.alarm.low { background: var(--watch-bg); color: #7a4800; border-bottom: 1px solid #f0d3a2; }
+.alarm button { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid currentColor; background: none; font: 600 12.5px var(--sans); cursor: pointer; }
+.banner { display: none; padding: 7px 18px; font-size: 13px; }
+.banner.mock { display: block; background: var(--watch-bg); color: #7a4800; border-bottom: 1px solid #f0d3a2; }
+
+.source { height: 30px; max-width: 230px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; padding: 0 8px; font: 600 12.5px var(--sans); color: var(--ink); }
+.source:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-bg); }
+
+/* layout */
+main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; padding: 14px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); min-width: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.panel-head .meta { color: var(--faint); font: 11.5px var(--mono); }
+.panel-head .spacer { flex: 1; }
+
+/* waveform */
+.wave { position: relative; height: 340px; background: var(--paper); }
+.wave canvas, .tacho canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lead { position: absolute; left: 14px; top: 10px; z-index: 2; font: 600 13px var(--display); color: var(--ecg); }
+.overlay { position: absolute; inset: 0; display: none; place-items: center; z-index: 3; background: rgba(237, 242, 241, .8); text-align: center; }
+.overlay.show { display: grid; }
+.overlay div { background: var(--panel); border-radius: var(--r); padding: 16px 24px; max-width: 460px; box-shadow: 0 10px 30px rgba(15, 42, 46, .14); color: var(--dim); }
+.overlay b { display: block; color: var(--high); font: 700 22px var(--display); letter-spacing: .03em; margin-bottom: 2px; }
+.tacho { position: relative; height: 136px; border-top: 1px solid var(--line); }
+.tacho .lead { color: var(--rmssd); left: auto; right: 14px; }
+
+/* vital signs */
+.vitals { display: grid; align-content: start; }
+.param { padding: 14px 18px; border-top: 1px solid var(--line); }
+.param:first-child { border-top: 0; }
+.param .row { display: flex; align-items: center; gap: 8px; }
+.param .row .label { flex: 1; }
+.read { margin-top: 4px; white-space: nowrap; }
+.big { font: 600 80px/.95 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.mid { font: 600 46px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.unit { font: 500 15px var(--sans); color: var(--dim); margin-left: 5px; }
+.sub { color: var(--faint); font-size: 12px; margin-top: 4px; }
+.limits { font: 11.5px var(--mono); color: var(--faint); }
+.hr .label, .hr .big { color: var(--ecg); }
+.rm .label, .rm .mid { color: var(--rmssd); }
+.sd .label, .sd .mid { color: var(--sdnn); }
+.heart { width: 17px; height: 17px; color: var(--ecg); opacity: .2; transition: opacity .3s, transform .3s; }
+.heart.beat { opacity: 1; transform: scale(1.2); transition: none; }
+#quality { font: 700 24px/1.1 var(--display); margin-top: 4px; }
+.q-good { color: var(--ecg); } .q-noisy { color: var(--watch); } .q-bad { color: var(--high); animation: blink 1s steps(2) infinite; } .q-none { color: var(--faint); }
+
+/* recording */
+.bottom { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; }
+.body { padding: 16px; }
+.prep { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: s; font-size: 13px; color: var(--dim); }
+.prep li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; }
+.prep li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--brand-bg); color: var(--brand); display: grid; place-items: center; font: 700 12.5px var(--display); }
+.prep b { display: block; color: var(--ink); font-weight: 600; }
+.form { display: grid; grid-template-columns: 1.3fr .55fr .75fr auto; gap: 12px; align-items: start; }
+.field .btn { margin-top: 23px; }
+.field label { display: block; margin-bottom: 6px; }
+.field input, .field select, .hist-head select { width: 100%; height: 40px; background: #fff; border: 1px solid var(--line2); border-radius: 10px; padding: 0 12px; font-size: 15px; }
+.field input:focus, .field select:focus, .hist-head select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-bg); }
+.field input:disabled, .field select:disabled { background: var(--panel2); color: var(--dim); }
+.hint { color: var(--faint); font-size: 12px; margin-top: 5px; min-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font: 600 14.5px var(--display); }
+.btn.go { background: var(--brand); color: #fff; }
+.btn.go:hover { background: var(--brand-d); }
+.btn.stop { background: var(--high); color: #fff; }
+.btn.stop:hover { background: #b8323a; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn svg { width: 12px; height: 12px; }
+.err { color: var(--high); font-size: 13px; min-height: 18px; margin-top: 6px; }
+
+/* progress: one tick per minute */
+.progress { display: none; margin-top: 12px; }
+.progress.show { display: block; }
+.bar { --n: 10; position: relative; height: 12px; border-radius: 6px; background: var(--panel2); overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+.bar::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--n) - 2px), rgba(255, 255, 255, .9) calc(100% / var(--n) - 2px) calc(100% / var(--n))); }
+.bar > div { height: 100%; width: 0; background: var(--brand); transition: width .9s linear; }
+.progress .row { display: flex; justify-content: space-between; margin-top: 7px; color: var(--dim); font: 12px var(--mono); }
+
+/* result */
+.result { display: none; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--r); padding: 16px 18px; background: var(--panel2); }
+.result.show { display: block; }
+.result .top { display: flex; align-items: center; gap: 18px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 7px; font: 700 12px var(--display); letter-spacing: .04em; }
+.pill.LOW { color: var(--low); background: var(--low-bg); }
+.pill.WATCH { color: #9a5c00; background: var(--watch-bg); }
+.pill.HIGH { color: var(--high); background: var(--high-bg); }
+.result .pill { font-size: 24px; padding: 6px 16px; border-radius: 10px; }
+.score { font: 600 48px/1 var(--display); letter-spacing: -.02em; }
+.score small { display: block; font: 600 12px var(--sans); letter-spacing: 0; color: var(--dim); margin-top: 2px; }
+.gauge { position: relative; display: flex; height: 10px; margin: 22px 0 6px; }
+.gauge span { display: block; height: 100%; }
+.gauge span:first-child { border-radius: 5px 0 0 5px; } .gauge span:nth-child(3) { border-radius: 0 5px 5px 0; }
+.gauge .marker { position: absolute; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); transform: translateX(-10px); box-shadow: 0 2px 6px rgba(15, 42, 46, .25); transition: left .6s; }
+.ticks { position: relative; height: 14px; color: var(--faint); font: 11px var(--mono); }
+.ticks span { position: absolute; transform: translateX(-50%); }
+.meaning { margin: 12px 0 6px; font-size: 15px; font-weight: 500; }
+.detail { color: var(--dim); font-size: 12.5px; }
+.note { color: var(--faint); font-size: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.note.warn { color: #8a5300; }
+
+/* history */
+.hist-head select { width: auto; height: 32px; font-size: 14px; }
+#trend { display: block; width: 100%; height: auto; max-height: 190px; }
+.trendline { margin: 4px 0 10px; color: var(--dim); font-size: 13px; }
+.trendline b { color: var(--ink); }
+.alarmtxt { color: var(--high); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line2); font: 600 12px var(--sans); color: var(--dim); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.r, th.r { text-align: right; }
+.tablewrap { max-height: 170px; overflow: auto; }
+.legend { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.legend div { display: grid; grid-template-columns: 64px 88px 1fr; gap: 10px; align-items: center; font-size: 12.5px; color: var(--dim); }
+.legend .cap { font: 11.5px var(--mono); color: var(--faint); }
+.empty { color: var(--faint); padding: 30px 0; text-align: center; }
+
+/* serial monitor */
+.serial { grid-column: 1 / -1; }
+.serial .panel-head { border-bottom: 0; }
+.serial.open .panel-head { border-bottom: 1px solid var(--line); }
+.mini { height: 28px; padding: 0 11px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; font: 600 12.5px var(--sans); color: var(--dim); cursor: pointer; }
+.mini:hover { color: var(--ink); border-color: var(--dim); }
+.mini[aria-pressed="true"] { color: var(--brand); border-color: var(--brand); background: var(--brand-bg); }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--dim); }
+#serial { margin: 0; height: 240px; overflow: auto; padding: 10px 16px; background: var(--panel2); font: 12.5px/1.55 var(--mono); color: var(--ink); white-space: pre; }
+#serial .t { color: var(--faint); }
+#serial .x { color: var(--watch); }
+
+footer { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0 18px 18px; color: var(--dim); font-size: 12.5px; }
+footer b { color: var(--ink); font-weight: 600; }
+
+@keyframes blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+  .vitals { grid-template-columns: repeat(2, 1fr); }
+  .param:nth-child(2) { border-top: 0; }
+  .param:nth-child(even) { border-left: 1px solid var(--line); }
+  .bottom { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  header { flex-wrap: wrap; }
+  .form, .prep { grid-template-columns: 1fr; }
+  .wave { height: 240px; }
+  #waveMeta, #rateMeta, .lockhint { display: none; }
+  .big { font-size: 60px; } .mid { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4.5l2-5 3.5 10 2.5-7 1.5 2H22"/></svg></span>
+    <div><b>ECG · RBD monitor</b><small>AD8232 + ESP8266 · research prototype, not a medical device</small></div></div>
+  <div class="spacer"></div>
+  <span class="chip" id="patientChip" hidden><span class="dot"></span><span id="patientTxt"></span></span>
+  <span class="chip" id="devChip"><span class="dot"></span><span id="devTxt">connecting…</span></span>
+  <select class="source" id="source" title="Signal source: USB cable, Bluetooth module or synthetic" aria-label="Signal source"></select>
+  <span class="lockhint" id="soundHint">Click the page once to turn sound on</span>
+  <div class="sound" role="group" aria-label="Sound">
+    <button id="sBeep" aria-pressed="false" title="A short beep on every heartbeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4.5l2-5 3.5 10 2.5-7 1.5 2H22"/></svg>Beep</button>
+    <button id="sTone" aria-pressed="true" title="Alarm and event tones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>Tones</button>
+    <button id="sVoice" aria-pressed="true" title="Spoken alerts and prompts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>Voice</button>
+  </div>
+  <span id="clock" class="num">--:--:--</span>
+</header>
+<div class="alarm" id="alarm" role="alert"><span class="sev"></span><b id="alarmTitle"></b><span id="alarmText"></span><span class="spacer"></span><button id="silence">Silence 2 min</button></div>
+<div class="banner" id="mockBanner"><b>Synthetic signal.</b> Mock mode feeds a simulated ECG through the real chain. Use it to see how the system works; its numbers and ratings are never findings.</div>
+
+<main>
+  <section class="panel" aria-label="ECG waveform">
+    <div class="panel-head">
+      <span class="title">ECG · lead I (RA–LA)</span>
+      <span class="meta num" id="waveMeta"></span>
+      <span class="spacer"></span>
+      <span class="meta num" id="rateMeta"></span>
+    </div>
+    <div class="wave">
+      <canvas id="grid"></canvas><canvas id="ecg"></canvas>
+      <div class="overlay" id="overlay"><div><b id="ovTitle">NO DEVICE</b><span id="ovText"></span></div></div>
+    </div>
+    <div class="tacho">
+      <span class="lead">RR interval, ms</span>
+      <canvas id="tacho"></canvas>
+    </div>
+  </section>
+
+  <aside class="panel vitals" aria-label="Vital signs">
+    <div class="param hr">
+      <div class="row"><span class="label">Heart rate</span><span class="limits" title="Alarm limits">alarm 40–120</span>
+        <svg class="heart" id="heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
+      <div class="read"><span class="big" id="hr">--</span><span class="unit">bpm</span></div>
+      <div class="sub">median of the last 8 beats</div>
+    </div>
+    <div class="param rm">
+      <span class="label">RMSSD</span>
+      <div class="read"><span class="mid" id="rmssd">--</span><span class="unit">ms</span></div>
+      <div class="sub">beat-to-beat variation, last 60 s</div>
+    </div>
+    <div class="param sd">
+      <span class="label">SDNN</span>
+      <div class="read"><span class="mid" id="sdnn">--</span><span class="unit">ms</span></div>
+      <div class="sub">overall variation, last 60 s</div>
+    </div>
+    <div class="param">
+      <span class="label">Signal</span>
+      <div id="quality" class="q-none">NO SIGNAL</div>
+      <div class="sub num" id="qsub">waiting for samples</div>
+    </div>
+  </aside>
+
+  <div class="bottom">
+    <section class="panel" aria-label="Screening recording">
+      <div class="panel-head"><span class="title">Screening recording</span><span class="spacer"></span><span class="meta" id="modelTag">loading model…</span></div>
+      <div class="body">
+        <ol class="prep">
+          <li><span><b>Lie down</b>awake, still, relaxed</span></li>
+          <li><span><b>Unplug the charger</b>battery only while wired up</span></li>
+          <li><span><b>Record 10 minutes</b>no talking or moving</span></li>
+        </ol>
+        <div class="form">
+          <div class="field"><label class="label" for="person">Person</label><input id="person" list="people" placeholder="name or ID" autocomplete="off"><datalist id="people"></datalist><div class="hint">used to track repeat recordings</div></div>
+          <div class="field"><label class="label" for="age">Age</label><input id="age" type="number" min="1" max="120" placeholder="years"><div class="hint" id="ageHint"></div></div>
+          <div class="field"><label class="label" for="minutes">Duration</label>
+            <select id="minutes"><option value="10">10 min</option><option value="5">5 min</option><option value="2">2 min</option></select><div class="hint" id="durHint">10 min recommended</div></div>
+          <div class="field"><button class="btn go" id="recBtn"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg><span>Start recording</span></button><div class="hint"></div></div>
+        </div>
+        <div class="err" id="err"></div>
+        <div class="progress" id="progress">
+          <div class="bar"><div id="barFill"></div></div>
+          <div class="row"><span class="num" id="progTxt">00:00 / 10:00</span><span class="num" id="progFile"></span></div>
+        </div>
+        <div class="result" id="result"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Rating history">
+      <div class="panel-head hist-head"><span class="title">Rating history</span><span class="spacer"></span>
+        <label class="label" for="who" style="margin:0">Person</label><select id="who"></select></div>
+      <div class="body" id="history"><div class="empty">No ratings yet.</div></div>
+    </section>
+  </div>
+
+  <section class="panel serial" id="serialPanel" aria-label="Serial monitor">
+    <div class="panel-head"><span class="title">Serial monitor</span><span class="meta" id="serMeta"></span><span class="spacer"></span>
+      <label class="chk"><input type="checkbox" id="serTime" checked> Timestamps</label>
+      <button class="mini" id="serPause" aria-pressed="false">Pause</button>
+      <button class="mini" id="serClear">Clear</button>
+      <button class="mini" id="serToggle" aria-expanded="false">Show</button></div>
+    <pre id="serial" hidden></pre>
+  </section>
+</main>
+<footer>
+  <span><b>Safety:</b> laptop on battery whenever electrodes are on a person.</span>
+  <span><b>Model:</b> awake ECG + age, trained on CAP Sleep (RBD vs sleep-clinic patients aged 50+).</span>
+  <span><b>Not a diagnosis:</b> only a sleep study (video-polysomnography) confirms RBD.</span>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const C = { ecg: '#11875d', trace: '#0b6e4c', cyan: '#2a62b8', low: '#11875d', watch: '#c27400', high: '#d23f45', grid: '15,42,46' };   // ECG paper: red grid, dark trace
+const BANDC = { LOW: C.low, WATCH: C.watch, HIGH: C.high };
+let FS = 250, SWEEP = 6, S = null, bandsInfo = [], ratingRows = [], shownResult = '';
+
+/* ---------- clock ---------- */
+const tick = () => $('#clock').textContent = new Date().toLocaleTimeString([], { hour12: false });
+tick(); setInterval(tick, 500);
+
+/* ---------- canvases ---------- */
+const ecg = $('#ecg'), grid = $('#grid'), tacho = $('#tacho');
+const ctx = ecg.getContext('2d'), gctx = grid.getContext('2d'), tctx = tacho.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function fit(c, x) { const r = c.getBoundingClientRect(); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); x.setTransform(dpr, 0, 0, dpr, 0, 0); return r; }
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  const r = fit(ecg, ctx); fit(grid, gctx); fit(tacho, tctx);
+  W = r.width; H = r.height;
+  drawGrid(); drawTacho();
+}
+function drawGrid() {
+  gctx.clearRect(0, 0, W, H);
+  const pps = W / SWEEP, minor = pps * 0.04, major = pps * 0.2;
+  const lines = (step, a) => {
+    gctx.strokeStyle = `rgba(${C.grid},${a})`; gctx.lineWidth = 1; gctx.beginPath();
+    for (let x = 0; x <= W; x += step) { gctx.moveTo(Math.round(x) + .5, 0); gctx.lineTo(Math.round(x) + .5, H); }
+    for (let y = H / 2 % step; y <= H; y += step) { gctx.moveTo(0, Math.round(y) + .5); gctx.lineTo(W, Math.round(y) + .5); }
+    gctx.stroke();
+  };
+  if (minor > 4) lines(minor, .04);
+  lines(major, .1);
+  gctx.fillStyle = 'rgba(76,98,102,.75)'; gctx.font = '11px "Red Hat Mono", ui-monospace, Menlo, monospace';
+  for (let s = 1; s < SWEEP; s++) gctx.fillText(s + ' s', s * pps + 4, H - 6);
+}
+
+/* ---------- sweep trace ---------- */
+// Samples go into a 6-s sweep buffer. Every frame the sweep is redrawn: older trace fades, a pen dot marks the newest sample,
+// and a gap ahead of the pen erases the previous sweep, as on a bedside monitor.
+let N = 0, tr = null, queue = [], pos = 0, acc = 0, lastT = performance.now(), total = 0;
+const ring = new Float32Array(250 * 4); let ri = 0, center = 0, half = 120, lastBeat = -1e9, base = null, lp = null;
+function alloc() { N = Math.round(FS * SWEEP); tr = new Float32Array(N).fill(NaN); pos = 0; }
+alloc();
+function gainUpdate() {
+  let lo = Infinity, hi = -Infinity;
+  for (const v of ring) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (!isFinite(lo) || hi === lo) return;
+  center += ((hi + lo) / 2 - center) * .25;
+  half += (Math.max((hi - lo) / 2, 25) - half) * .25;
+}
+setInterval(gainUpdate, 250);
+function ingest(ys) {
+  const a = 1 - Math.exp(-2 * Math.PI * 40 / FS);
+  for (const y of ys) {
+    base = base == null ? y : base + (y - base) / (FS * 0.3);   // display only: 0.5 Hz high-pass ...
+    lp = lp == null ? y - base : lp + a * (y - base - lp);       // ... and 40 Hz low-pass (monitor band). Vitals use the raw stream.
+    ring[ri++ % ring.length] = lp; total++;
+    tr[pos] = lp; pos = (pos + 1) % N;
+    if (lp - center > .45 * half && total - lastBeat > .3 * FS) { lastBeat = total; beat(); }
+  }
+}
+function step(t) {
+  acc += (t - lastT) / 1000 * FS; lastT = t;
+  if (!queue.length) acc = 0;
+  let n = Math.floor(acc);
+  if (queue.length > FS * .4) n += queue.length - Math.round(FS * .15);   // fell behind: catch up
+  n = Math.min(n, queue.length);
+  if (n > 0) { acc = Math.max(0, acc - n); ingest(queue.splice(0, n)); }
+}
+function frame() { step(performance.now()); render(); requestAnimationFrame(frame); }
+setInterval(() => { if (performance.now() - lastT > 100) { step(performance.now()); render(); } }, 50);   // when frames are throttled
+function render() {
+  ctx.clearRect(0, 0, W, H);
+  if (!W || !N) return;
+  const per = W / N, span = N - Math.round(FS * .12), SEG = 6, Y = y => H / 2 - (y - center) / half * H * .40;
+  ctx.lineJoin = ctx.lineCap = 'round'; ctx.lineWidth = 2; ctx.strokeStyle = C.trace;
+  for (let k = 0; k < SEG; k++) {                      // oldest segment first, each a little darker
+    const aHi = Math.round(span * (SEG - k) / SEG), aLo = Math.round(span * (SEG - k - 1) / SEG);
+    ctx.globalAlpha = .35 + .65 * ((k + 1) / SEG) ** 1.3;
+    ctx.beginPath();
+    let pen = false, pi = -1;
+    for (let age = aHi; age >= aLo; age--) {
+      const i = (pos - 1 - age + 2 * N) % N, y = tr[i];
+      if (Number.isNaN(y)) { pen = false; pi = i; continue; }
+      if (i < pi) pen = false;                         // wrapped from the right edge to the left
+      const x = i * per, py = Y(y);
+      pen ? ctx.lineTo(x, py) : ctx.moveTo(x, py);
+      pen = true; pi = i;
+    }
+    ctx.stroke();
+  }
+  const i = (pos - 1 + N) % N, y = tr[i];
+  if (!Number.isNaN(y)) {                              // the pen
+    const x = i * per, py = Y(y);
+    ctx.fillStyle = C.trace;
+    ctx.globalAlpha = .15; ctx.beginPath(); ctx.arc(x, py, 8, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(x, py, 3.2, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- sound: beat beep, alarm tones, spoken prompts ---------- */
+// Browsers allow sound only after the page has been clicked once; until then a hint shows in the header.
+const SND = { ctx: null, beep: false, tone: true, voice: true, quietUntil: 0 };
+const SWITCHES = [['#sBeep', 'beep'], ['#sTone', 'tone'], ['#sVoice', 'voice']];
+try { const saved = JSON.parse(localStorage.getItem('ecgSound') || '{}'); for (const [, k] of SWITCHES) if (k in saved) SND[k] = !!saved[k]; } catch (e) {}
+function soundUI() {
+  for (const [id, k] of SWITCHES) $(id).setAttribute('aria-pressed', SND[k]);
+  $('#soundHint').hidden = !!SND.ctx || !(SND.beep || SND.tone || SND.voice);
+}
+for (const [id, k] of SWITCHES) $(id).onclick = () => {
+  unlock(); SND[k] = !SND[k]; soundUI();
+  try { localStorage.setItem('ecgSound', JSON.stringify({ beep: SND.beep, tone: SND.tone, voice: SND.voice })); } catch (e) {}
+  if (k === 'voice') SND.voice ? say('Voice on.', true) : 'speechSynthesis' in window && speechSynthesis.cancel();
+  if (k === 'tone' && SND.tone) play('info');
+};
+function unlock() {
+  if (SND.ctx) return;
+  try { SND.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  soundUI();
+}
+addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
+const MELODY = {   // [start s, Hz, length s]; pulse counts follow the IEC 60601-1-8 idea: 5 = high, 3 = medium, 2 = low priority
+  high: [0, .14, .28, .62, .76].map(t => [t, 880, .1]),
+  medium: [0, .22, .44].map(t => [t, 660, .16]),
+  low: [0, .3].map(t => [t, 523, .2]),
+  info: [[0, 660, .12], [.15, 880, .2]],
+  done: [[0, 523, .12], [.15, 659, .12], [.3, 784, .28]],
+};
+function play(kind) {
+  const c = SND.ctx; if (!c || !SND.tone) return;
+  if (c.state === 'suspended') c.resume();
+  for (const [t0, f, d] of MELODY[kind]) {
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .03 + t0;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .012);
+    g.gain.setValueAtTime(.18, t + d - .03); g.gain.linearRampToValueAtTime(0, t + d);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02);
+  }
+}
+let voice = null;
+function pickVoice() {   // on-device English voices only, so no text leaves the computer
+  const vs = speechSynthesis.getVoices().filter(v => v.localService && v.lang.startsWith('en'));
+  return vs.find(v => /Samantha|Karen|Moira|Daniel|Serena|Zira|Aria|Jenny/.test(v.name)) || vs[0] || null;
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); };
+function say(text, urgent) {
+  if (!SND.ctx || !SND.voice || !('speechSynthesis' in window)) return;
+  voice = voice || pickVoice();
+  if (!voice) return;
+  if (urgent) speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.rate = 1;
+  speechSynthesis.speak(u);
+}
+function cue(kind, text, urgent) {   // a tone, then the spoken words once the tone has finished
+  play(kind);
+  if (text) setTimeout(() => say(text, urgent), SND.tone && SND.ctx ? 950 : 0);
+}
+function beat() {
+  const h = $('#heart'); h.classList.add('beat'); setTimeout(() => h.classList.remove('beat'), 140);
+  const c = SND.ctx;
+  if (c && SND.beep) {
+    const o = c.createOscillator(), g = c.createGain(), t = c.currentTime;
+    o.frequency.value = 1000; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.0001, t + .07);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + .08);
+  }
+}
+
+/* ---------- alarms (checked on every state, once a second) ---------- */
+const HR_LIMITS = [40, 120];
+const ALARMS = [   // id, priority, title, on-screen advice, spoken, seconds it must last first (no alarm for a single glitch)
+  ['nodev', 'high', 'NO DEVICE', 'Check the USB cable or Bluetooth link. Over USB, close the Arduino Serial Monitor first.', 'Device disconnected.', 2],
+  ['leads', 'medium', 'LEADS OFF', 'Check that all three electrodes are attached.', 'Leads off.', 2],
+  ['hrHigh', 'medium', 'HEART RATE HIGH', `Above ${HR_LIMITS[1]} bpm for 5 seconds.`, 'Heart rate high.', 5],
+  ['hrLow', 'medium', 'HEART RATE LOW', `Below ${HR_LIMITS[0]} bpm for 5 seconds.`, 'Heart rate low.', 5],
+  ['noisy', 'low', 'SIGNAL NOISY', 'Many beats rejected. Keep still and press the electrodes on firmly.', 'Signal noisy.', 5],
+];
+const REPEAT = { high: 10, medium: 20, low: 45 };   // seconds between repeats while the alarm lasts
+const since = {}; let active = null, lastCue = 0;
+$('#silence').onclick = () => {
+  SND.quietUntil = Date.now() / 1000 + 120;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (S) checkAlarms(S);
+};
+function checkAlarms(s) {
+  const v = s.vitals || {}, q = v.quality, now = Date.now() / 1000;
+  const off = !['live', 'mock', 'connecting'].includes(s.device), hrOk = !off && q === 'GOOD' && v.hr != null;
+  const on = { nodev: off, leads: !off && q === 'LEADS OFF / CLIPPING', hrHigh: hrOk && v.hr > HR_LIMITS[1], hrLow: hrOk && v.hr < HR_LIMITS[0], noisy: !off && q === 'NOISY' };
+  for (const k in on) since[k] = on[k] ? (since[k] || now) : 0;
+  const a = ALARMS.find(([id, , , , , hold]) => since[id] && now - since[id] >= hold);
+  const bar = $('#alarm');
+  if (!a) {
+    if (active && active[0] !== 'nodev' && !off) cue('info', 'Signal good.');
+    active = null; bar.className = 'alarm';
+    return;
+  }
+  const [id, pri, title, text, spoken] = a;
+  bar.className = 'alarm show ' + pri; $('#alarmTitle').textContent = title; $('#alarmText').textContent = text;
+  const quiet = now < SND.quietUntil;
+  $('#silence').textContent = quiet ? `Silenced ${mmss(SND.quietUntil - now)}` : 'Silence 2 min';
+  if (!active || active[0] !== id) { active = a; lastCue = 0; }
+  if (!quiet && now - lastCue >= REPEAT[pri]) { lastCue = now; cue(pri, spoken, true); }
+}
+
+/* ---------- spoken events: device, recording, result ---------- */
+let prev = null;
+function events(s) {
+  const p = prev; prev = s;
+  if (!p) return;                                       // nothing is announced for what was already there when the page opened
+  const up = d => d === 'live' || d === 'mock';
+  if (up(s.device) && !up(p.device)) cue('info', s.device === 'mock' ? 'Mock signal.' : 'Device connected.');
+  if (s.rec && !p.rec) cue('info', 'Recording started.');
+  if (s.rec && p.rec) {
+    const left = (s.rec.limit - s.rec.done) / s.fs, was = (p.rec.limit - p.rec.done) / s.fs, len = s.rec.limit / s.fs;
+    if (len >= 240 && was > len / 2 && left <= len / 2) say('Halfway.');
+    if (was > 60 && left <= 60) say('One minute left.');
+  }
+  const r = s.result, pr = p.result;
+  if (r && r.state === 'rating' && !(pr && pr.state === 'rating')) cue('info', 'Recording done.');
+  if (r && (r.state === 'done' || r.state === 'failed') && JSON.stringify(r) !== JSON.stringify(pr)) {
+    if (r.state === 'failed') cue('low', 'No rating. Record again.');
+    else cue('done', `Rating ${r.rating.toLowerCase()}.`);
+  }
+}
+
+/* ---------- RR tachogram ---------- */
+function drawTacho() {
+  const r = tacho.getBoundingClientRect(), w = r.width, h = r.height;
+  tctx.clearRect(0, 0, w, h);
+  const rr = (S && S.vitals && S.vitals.rr) || [];
+  const L = 74, R = 10, T = 28, B = 18, pw = w - L - R, ph = h - T - B;
+  tctx.font = '11px "Red Hat Mono", ui-monospace, Menlo, monospace'; tctx.fillStyle = 'rgba(76,98,102,.85)';
+  const ok = rr.filter(p => p[2]).map(p => p[1]);
+  if (ok.length < 2) { tctx.fillText('beat-to-beat (RR) intervals appear here after ~10 s of signal', L, h / 2); return; }
+  let lo = Math.min(...ok), hi = Math.max(...ok); const mid = (lo + hi) / 2, span = Math.max(hi - lo, 120) * 1.25;
+  lo = mid - span / 2; hi = mid + span / 2;
+  const X = t => L + (t + 60) / 60 * pw, Y = v => T + (hi - v) / (hi - lo) * ph;
+  const step = span > 500 ? 200 : span > 250 ? 100 : 50;
+  tctx.strokeStyle = 'rgba(15,42,46,.08)'; tctx.beginPath();
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { tctx.moveTo(L, Y(v) + .5); tctx.lineTo(w - R, Y(v) + .5); tctx.fillText(v, L - 30, Y(v) + 3); }
+  tctx.stroke();
+  for (let s = -60; s <= 0; s += 10) tctx.fillText(s === 0 ? 'now' : s + ' s', X(s) - (s === 0 ? 18 : 10), h - 4);
+  tctx.strokeStyle = C.cyan; tctx.lineWidth = 2; tctx.lineJoin = 'round'; tctx.beginPath();
+  let started = false;
+  for (const [t, v, g] of rr) { if (!g || t < -60) continue; started ? tctx.lineTo(X(t), Y(v)) : tctx.moveTo(X(t), Y(v)); started = true; }
+  tctx.stroke();
+  for (const [t, v, g] of rr) {
+    if (t < -60) continue;
+    tctx.fillStyle = g ? C.cyan : C.high;
+    tctx.beginPath(); tctx.arc(X(t), Y(Math.min(Math.max(v, lo), hi)), g ? 2.2 : 3, 0, 7); tctx.fill();
+  }
+}
+
+/* ---------- state from the server ---------- */
+const fmt = (v, d = 0) => v == null ? '--' : v.toFixed(d);
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function onState(s) {
+  S = s;
+  if (s.fs !== FS) { FS = s.fs; alloc(); }
+  const chip = $('#devChip'), v = s.vitals || {};
+  chip.className = 'chip ' + (s.device === 'live' ? 'live' : s.device === 'mock' ? 'mock' : 'off');
+  $('#devTxt').textContent = s.device === 'live' ? 'LIVE · ' + portName(s.port) : s.device === 'mock' ? 'MOCK · synthetic ECG' : s.device === 'connecting' ? 'connecting…' : 'NO DEVICE';
+  $('#mockBanner').className = 'banner' + (s.mock ? ' mock' : '');
+  $('#rateMeta').textContent = v.rate ? `${v.rate.toFixed(1)} Hz measured` : '';
+  $('#waveMeta').textContent = `${FS} Hz · 50 Hz notch · 0.5–40 Hz display filter · auto gain · ${SWEEP} s sweep`;
+  $('#hr').textContent = fmt(v.hr); $('#rmssd').textContent = fmt(v.rmssd); $('#sdnn').textContent = fmt(v.sdnn);
+  const q = v.quality || 'NO SIGNAL';
+  $('#quality').textContent = q;
+  $('#quality').className = q === 'GOOD' ? 'q-good' : q === 'NOISY' ? 'q-noisy' : q === 'NO SIGNAL' ? 'q-none' : 'q-bad';
+  $('#qsub').textContent = v.rate ? `${v.rate.toFixed(1)} Hz · ${v.rejected != null ? v.rejected.toFixed(1) + ' % beats rejected' : 'no beats yet'}` : 'waiting for samples';
+  const off = s.device !== 'live' && s.device !== 'mock' && s.device !== 'connecting';
+  const leads = q === 'LEADS OFF / CLIPPING';
+  $('#overlay').classList.toggle('show', off || leads);
+  $('#ovTitle').textContent = off ? 'NO DEVICE' : 'LEADS OFF';
+  $('#ovText').textContent = off ? `${s.device}. Plug in the board, close the Arduino Serial Monitor, or pick the port with PORT=… (retrying every 2 s).`
+                                 : 'The signal is stuck at the ADC limit. Check that all three electrodes are attached and the charger is unplugged.';
+  $('#modelTag').textContent = s.model;
+  if (s.ages) $('#ageHint').textContent = `model ages ${s.ages[0]}–${s.ages[1]}`;
+  drawTacho();
+  recUI(s);
+  sourceUI(s);
+  checkAlarms(s);
+  events(s);
+}
+
+function recUI(s) {
+  const btn = $('#recBtn'), rec = s.rec;
+  const pc = $('#patientChip');
+  if (rec) {
+    btn.className = 'btn stop'; btn.querySelector('span').textContent = 'Stop & rate';
+    btn.querySelector('svg').innerHTML = '<rect x="2" y="2" width="10" height="10" rx="1.5" fill="currentColor"/>';
+    $('#progress').classList.add('show');
+    $('.bar').style.setProperty('--n', Math.max(1, Math.round(rec.limit / FS / 60)));
+    $('#barFill').style.width = (100 * rec.done / rec.limit) + '%';
+    $('#progTxt').textContent = `${mmss(rec.done / FS)} / ${mmss(rec.limit / FS)}  ·  ${mmss((rec.limit - rec.done) / FS)} left`;
+    $('#progFile').textContent = rec.file;
+    pc.hidden = false; pc.className = 'chip rec'; $('#patientTxt').textContent = `REC · ${rec.person}, ${rec.age}`;
+    ['#person', '#age', '#minutes'].forEach(k => $(k).disabled = true);
+    $('#person').value = rec.person; $('#age').value = rec.age;
+  } else {
+    btn.className = 'btn go'; btn.querySelector('span').textContent = 'Start recording';
+    btn.querySelector('svg').innerHTML = '<circle cx="7" cy="7" r="6" fill="currentColor"/>';
+    $('#progress').classList.remove('show'); pc.hidden = true;
+    ['#person', '#age', '#minutes'].forEach(k => $(k).disabled = false);
+  }
+  btn.disabled = !rec && !(s.device === 'live' || s.device === 'mock');
+  const r = s.result, key = JSON.stringify(r);
+  if (key === shownResult) return;
+  shownResult = key;
+  const box = $('#result');
+  if (!r) { box.classList.remove('show'); return; }
+  box.classList.add('show');
+  if (r.state === 'rating') { box.innerHTML = `<div class="detail">Computing HRV and the rating for <span class="num">${r.file}</span>…</div>`; return; }
+  if (r.state === 'failed') { box.innerHTML = `<div class="pill HIGH" style="font-size:13px">NO RATING</div><p class="meaning">${r.error}</p><div class="detail num">${r.file}</div>`; return; }
+  const row = r.row, sc = +row.score, name = r.rating;
+  box.innerHTML = `
+    <div class="top"><span class="pill ${name}">${name}</span>
+      <div class="score num">${sc.toFixed(2)}<small>RBD-like score</small></div>
+      <div class="detail" style="margin-left:auto;text-align:right">${row.person}, ${row.age} y<br>${row.when}</div></div>
+    <div class="gauge" data-score="${sc}" data-name="${name}">${gauge(sc, name)}</div>
+    <div class="ticks"><span style="left:0;transform:none">0</span><span style="left:30%">0.30</span><span style="left:70%">0.70</span><span style="right:0;transform:none">1</span></div>
+    <p class="meaning">${r.meaning.charAt(0).toUpperCase() + r.meaning.slice(1)}.</p>
+    <div class="detail num">HR ${row.hr} bpm · RMSSD ${row.rmssd_ms} ms · ${row.beats} beats · ${row.rejected_pct} % rejected · ${row.minutes} min · ${r.model}</div>
+    ${r.extrapolated ? `<div class="note warn">Age ${row.age} is outside the ages the model was trained on, so this score is extrapolated.</div>` : ''}
+    ${S.mock ? '<div class="note warn">Synthetic signal: this shows how the chain works and is not a finding.</div>' : ''}
+    ${+row.minutes < 5 ? '<div class="note warn">Shorter than 5 minutes: record 10 minutes for a usable rating.</div>' : ''}
+    <div class="note">Not a diagnosis. The model was trained on sleep-clinic recordings and not yet validated on this device. Saved to data/ratings.csv; the recording is in ${r.file}.</div>`;
+  $('#who').dataset.want = row.person;
+  loadRatings();
+}
+
+const gauge = (sc, name) => bandsInfo.map(b => `<span style="width:${(b.hi - b.lo) * 100}%;background:${BANDC[b.name]};opacity:${b.name === name ? .9 : .28}"></span>`).join('')
+  + `<div class="marker" style="left:${Math.min(sc, 1) * 100}%"></div>`;
+
+/* ---------- recording controls ---------- */
+$('#minutes').onchange = () => $('#durHint').textContent = +$('#minutes').value < 5 ? 'quick test: too short to rate' : '10 min recommended';
+$('#recBtn').onclick = async () => {
+  $('#err').textContent = '';
+  if (S && S.rec) { await fetch('/api/stop', { method: 'POST' }); return; }
+  const age = +$('#age').value, person = $('#person').value.trim();
+  if (!person) { $('#err').textContent = 'Enter a name or ID so repeat recordings can be tracked.'; $('#person').focus(); return; }
+  if (!(age > 0 && age < 120)) { $('#err').textContent = 'Enter the age in years: the model uses it.'; $('#age').focus(); return; }
+  const r = await fetch('/api/record', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person, age, minutes: +$('#minutes').value }) });
+  if (!r.ok) $('#err').textContent = (await r.json()).error || 'could not start';
+};
+
+/* ---------- history ---------- */
+async function loadRatings() {
+  const d = await (await fetch('/api/ratings')).json();
+  ratingRows = d.rows; bandsInfo = d.bands;
+  document.querySelectorAll('.gauge').forEach(g => g.innerHTML = gauge(+g.dataset.score, g.dataset.name));   // if a result was drawn first
+  const people = [...new Set(ratingRows.map(r => r.person))];
+  $('#people').innerHTML = people.map(p => `<option value="${esc(p)}">`).join('');
+  const sel = $('#who'), want = sel.dataset.want || sel.value || people[people.length - 1];
+  sel.innerHTML = people.map(p => `<option${p === want ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  sel.dataset.want = '';
+  renderHistory();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+$('#who').onchange = renderHistory;
+function renderHistory() {
+  const who = $('#who').value, el = $('#history');
+  const rows = ratingRows.filter(r => r.person === who).sort((a, b) => a.when.localeCompare(b.when));
+  const legend = `<div class="legend">${bandsInfo.map(b => `<div><span class="pill ${b.name}">${b.name}</span><span class="num" style="font-size:12px">${b.lo.toFixed(2)}–${b.hi.toFixed(2)}</span><span>${b.todo}<br><span class="cap">CAP check: ${b.n ? `${b.rbd} of ${b.n} patients in this band had RBD` : 'run make model'}</span></span></div>`).join('')}</div>`;
+  if (!rows.length) { el.innerHTML = `<div class="empty">No ratings yet. Record someone, or run <span class="num">make samples</span> for synthetic examples.</div>${legend}`; return; }
+  const w = 560, h = 170, L = 34, R = 14, T = 10, B = 26, pw = w - L - R, ph = h - T - B;
+  const X = i => L + (rows.length === 1 ? pw / 2 : i / (rows.length - 1) * pw), Y = v => T + (1 - v) * ph;
+  const zones = bandsInfo.map(b => `<rect x="${L}" y="${Y(b.hi)}" width="${pw}" height="${Y(b.lo) - Y(b.hi)}" fill="${BANDC[b.name]}" opacity=".09"/>
+     <text x="${w - R - 4}" y="${Y(b.hi) + 12}" text-anchor="end" fill="${BANDC[b.name]}" opacity=".7" font-size="10" font-family="Red Hat Mono,ui-monospace,Menlo,monospace">${b.name}</text>`).join('');
+  const ticks = [0, .3, .7, 1].map(v => `<line x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#dbe3e1"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end" fill="#879a9c" font-size="10" font-family="Red Hat Mono,ui-monospace,Menlo,monospace">${v.toFixed(1)}</text>`).join('');
+  const pts = rows.map((r, i) => `${X(i)},${Y(+r.score)}`).join(' ');
+  const dots = rows.map((r, i) => `<circle cx="${X(i)}" cy="${Y(+r.score)}" r="5" fill="${BANDC[r.rating.split(' ')[0]] || '#8392a0'}" stroke="#fff" stroke-width="2"><title>${esc(r.when)}: ${r.score} ${esc(r.rating)}</title></circle>
+     <text x="${X(i)}" y="${h - 8}" text-anchor="middle" fill="#4c6266" font-size="10" font-family="Red Hat Mono,ui-monospace,Menlo,monospace">${esc(r.when)}</text>`).join('');
+  let trend = '';
+  if (rows.length > 1) {
+    const d = +rows[rows.length - 1].score - +rows[0].score;
+    const word = d > .15 ? 'rising' : d < -.15 ? 'falling' : 'stable';
+    const twice = rows[rows.length - 1].rating.startsWith('HIGH') && rows[rows.length - 2].rating.startsWith('HIGH');
+    trend = `<div class="trendline">Trend over ${rows.length} recordings: <b>${word}</b> <span class="num">(${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(2)})</span>${twice ? ' · <span class="alarmtxt">HIGH twice in a row: ask about dream enactment, see a doctor</span>' : ''}</div>`;
+  } else trend = '<div class="trendline">One recording so far. Record again (for example monthly) to see a trend.</div>';
+  const synth = rows.some(r => r.source !== 'device') ? '<div class="note warn" style="margin-top:0;border:0;padding-top:4px">Source sample/mock = synthetic ECG: shows how tracking works, never a finding.</div>' : '';
+  el.innerHTML = `<svg id="trend" viewBox="0 0 ${w} ${h}" role="img" aria-label="Score per recording">${zones}${ticks}
+      <polyline points="${pts}" fill="none" stroke="#0f2a2e" stroke-opacity=".4" stroke-width="1.5"/>${dots}</svg>${trend}
+    <div class="tablewrap"><table><thead><tr><th>When</th><th>Source</th><th class="r">Age</th><th class="r">HR</th><th class="r">RMSSD</th><th class="r">Score</th><th>Rating</th></tr></thead><tbody>
+    ${rows.slice().reverse().map(r => `<tr><td>${esc(r.when)}</td><td>${esc(r.source)}</td><td class="r">${esc(r.age)}</td><td class="r">${esc(r.hr)}</td><td class="r">${esc(r.rmssd_ms)}</td><td class="r">${esc(r.score)}</td><td><span class="pill ${esc(r.rating.split(' ')[0])}">${esc(r.rating.split(' ')[0])}</span></td></tr>`).join('')}
+    </tbody></table></div>${synth}${legend}`;
+}
+
+/* ---------- signal source: USB, Bluetooth or mock ---------- */
+const portName = p => String(p || '').replace('/dev/cu.', '').replace('/dev/', '');
+let portList = [];
+async function loadPorts() {
+  try { const d = await (await fetch('/api/ports')).json(); portList = d.ports; fillSource(d.current); } catch (e) {}
+}
+function fillSource(current) {
+  const sel = $('#source'), list = portList.slice();
+  if (current !== 'mock' && !list.some(p => p.device === current)) list.unshift({ device: current, kind: 'not found' });
+  sel.innerHTML = list.map(p => `<option value="${esc(p.device)}">${esc(p.kind)} · ${esc(portName(p.device))}</option>`).join('')
+    + '<option value="mock">Mock · synthetic ECG</option>';
+  sel.value = current;
+}
+$('#source').onmousedown = $('#source').onfocus = () => loadPorts();
+$('#source').onchange = async () => {
+  const r = await fetch('/api/source', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ port: $('#source').value }) });
+  if (!r.ok) { $('#err').textContent = (await r.json()).error || 'could not switch'; loadPorts(); }
+  serBuf.length = 0; serialDraw();
+};
+function sourceUI(s) {
+  const cur = s.mock ? 'mock' : s.port, sel = $('#source');
+  if (document.activeElement !== sel && sel.value !== cur) fillSource(cur);
+  sel.disabled = !!s.rec;
+  const kind = (portList.find(p => p.device === s.port) || {}).kind;
+  $('#serMeta').textContent = s.mock ? 'mock · synthetic lines' : `${portName(s.port)}${kind ? ' · ' + kind : ''} · ${s.baud} baud`;
+}
+
+/* ---------- serial monitor: the raw lines as received, like the Arduino Serial Monitor ---------- */
+const serBuf = []; let serOpen = false, serPaused = false, serDirty = false, serCount = 0, serT0 = performance.now();
+function serialIn(lines) {
+  serCount += lines.length;
+  if (serPaused) return;
+  serBuf.push(...lines);
+  if (serBuf.length > 400) serBuf.splice(0, serBuf.length - 400);
+  serDirty = true;
+}
+function serialDraw() {
+  const el = $('#serial');
+  if (!serOpen) return;
+  const ts = $('#serTime').checked;
+  el.innerHTML = serBuf.slice(-300).map(([t, x]) => {
+    const d = new Date(t * 1000), hh = d.toLocaleTimeString([], { hour12: false }) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+    return (ts ? `<span class="t">${hh} → </span>` : '') + (/^\d+$/.test(x) ? esc(x) : `<span class="x">${esc(x)}</span>`);
+  }).join('\n');
+  el.scrollTop = el.scrollHeight;
+}
+setInterval(() => {
+  if (serDirty) { serDirty = false; serialDraw(); }
+  const dt = (performance.now() - serT0) / 1000;
+  if (dt >= 2) { $('#serToggle').title = `${(serCount / dt).toFixed(0)} lines/s`; serCount = 0; serT0 = performance.now(); }
+}, 150);
+$('#serToggle').onclick = () => {
+  serOpen = !serOpen;
+  $('#serial').hidden = !serOpen; $('#serialPanel').classList.toggle('open', serOpen);
+  $('#serToggle').textContent = serOpen ? 'Hide' : 'Show'; $('#serToggle').setAttribute('aria-expanded', serOpen);
+  serialDraw();
+};
+$('#serPause').onclick = () => { serPaused = !serPaused; $('#serPause').setAttribute('aria-pressed', serPaused); $('#serPause').textContent = serPaused ? 'Resume' : 'Pause'; };
+$('#serClear').onclick = () => { serBuf.length = 0; serialDraw(); };
+$('#serTime').onchange = serialDraw;
+
+/* ---------- stream ---------- */
+function connect() {
+  const es = new EventSource('/stream');
+  es.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.s.length) queue.push(...m.s);
+    if (m.l && m.l.length) serialIn(m.l);
+    if (m.state) onState(m.state);
+  };
+  es.onerror = () => {
+    const chip = $('#devChip'); chip.className = 'chip off'; $('#devTxt').textContent = 'monitor.py not running';
+  };
+}
+window.addEventListener('resize', resize);
+soundUI(); resize(); loadRatings(); loadPorts(); connect(); requestAnimationFrame(frame);
+if (document.fonts) document.fonts.ready.then(resize);   // redraw canvas labels in the web font
+</script>
+</body>
+</html>

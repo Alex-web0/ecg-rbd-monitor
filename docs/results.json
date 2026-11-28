@@ -1,0 +1,1583 @@
+{
+ "experiments": [
+  {
+   "id": "A",
+   "title": "RBD vs healthy controls (age-confounded)",
+   "n_rbd": 22,
+   "n_other": 15,
+   "age_rbd": [
+    70.72727272727273,
+    58.0,
+    82.0
+   ],
+   "age_other": [
+    31.6,
+    23.0,
+    42.0
+   ],
+   "effect_g": {
+    "W_ln_rmssd": -1.5391492708510943,
+    "W_hr": -0.2896926007248203,
+    "REM_ln_rmssd": -1.3061537954208857,
+    "N2_ln_rmssd": -1.551865828049674
+   },
+   "models": {
+    "age only": {
+     "auc": 1.0,
+     "auc_ci": [
+      1.0,
+      1.0
+     ],
+     "balanced_acc": 1.0,
+     "sensitivity": 1.0,
+     "specificity": 1.0,
+     "perm_p": 0.004975124378109453
+    },
+    "awake ECG": {
+     "auc": 0.896969696969697,
+     "auc_ci": [
+      0.7823453996983408,
+      0.979172794117647
+     ],
+     "balanced_acc": 0.8106060606060606,
+     "sensitivity": 0.9545454545454546,
+     "specificity": 0.6666666666666666,
+     "perm_p": 0.004975124378109453
+    },
+    "awake ECG + age": {
+     "auc": 1.0,
+     "auc_ci": [
+      1.0,
+      1.0
+     ],
+     "balanced_acc": 1.0,
+     "sensitivity": 1.0,
+     "specificity": 1.0,
+     "perm_p": 0.004975124378109453
+    },
+    "night ECG": {
+     "auc": 0.9242424242424242,
+     "auc_ci": [
+      0.8176385746606335,
+      0.9912280701754386
+     ],
+     "balanced_acc": 0.7757575757575758,
+     "sensitivity": 0.8181818181818182,
+     "specificity": 0.7333333333333333,
+     "perm_p": 0.004975124378109453
+    },
+    "night ECG + age": {
+     "auc": 1.0,
+     "auc_ci": [
+      1.0,
+      1.0
+     ],
+     "balanced_acc": 0.9666666666666667,
+     "sensitivity": 1.0,
+     "specificity": 0.9333333333333333,
+     "perm_p": 0.004975124378109453
+    }
+   },
+   "delta_auc": {
+    "awake ECG + age": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "night ECG + age": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "examples": [
+    {
+     "subject": "n1",
+     "group": "healthy",
+     "age": 37,
+     "W_ln_rmssd": 2.5565874973745544,
+     "REM_ln_rmssd": 2.3152716593112785,
+     "p_awake_age": 0.2319502818110981,
+     "p_night_age": 0.3937460252135332
+    },
+    {
+     "subject": "n10",
+     "group": "healthy",
+     "age": 23,
+     "W_ln_rmssd": 3.9096175805116973,
+     "REM_ln_rmssd": 3.8493835241564343,
+     "p_awake_age": 0.006921485369487542,
+     "p_night_age": 0.005232992457869926
+    },
+    {
+     "subject": "n11",
+     "group": "healthy",
+     "age": 28,
+     "W_ln_rmssd": 3.77959244109348,
+     "REM_ln_rmssd": 3.7911546568039642,
+     "p_awake_age": 0.02558550587575702,
+     "p_night_age": 0.021188069721302567
+    },
+    {
+     "subject": "n12",
+     "group": "healthy",
+     "age": 29,
+     "W_ln_rmssd": 3.434893015072157,
+     "REM_ln_rmssd": 3.374004144904199,
+     "p_awake_age": 0.04233698847383753,
+     "p_night_age": 0.05550870254907888
+    },
+    {
+     "subject": "n13",
+     "group": "healthy",
+     "age": 24,
+     "W_ln_rmssd": 4.230350836850629,
+     "REM_ln_rmssd": 4.573187276343308,
+     "p_awake_age": 0.004522995339419469,
+     "p_night_age": 0.0022515422336883326
+    },
+    {
+     "subject": "n14",
+     "group": "healthy",
+     "age": 35,
+     "W_ln_rmssd": 2.4924009814366905,
+     "REM_ln_rmssd": 2.496769790781854,
+     "p_awake_age": 0.3473212363709204,
+     "p_night_age": 0.2425250791692229
+    },
+    {
+     "subject": "n15",
+     "group": "healthy",
+     "age": 34,
+     "W_ln_rmssd": 4.501030731902105,
+     "REM_ln_rmssd": 4.010383409171752,
+     "p_awake_age": 0.02556711966744918,
+     "p_night_age": 0.01003306466044274
+    },
+    {
+     "subject": "n2",
+     "group": "healthy",
+     "age": 34,
+     "W_ln_rmssd": null,
+     "REM_ln_rmssd": 3.3389659595263415,
+     "p_awake_age": 0.1734517901164549,
+     "p_night_age": 0.24692136300567086
+    },
+    {
+     "subject": "n3",
+     "group": "healthy",
+     "age": 35,
+     "W_ln_rmssd": 3.5752465130558453,
+     "REM_ln_rmssd": 3.319821946694734,
+     "p_awake_age": 0.12904296888989722,
+     "p_night_age": 0.08242249636280712
+    },
+    {
+     "subject": "n4",
+     "group": "healthy",
+     "age": 25,
+     "W_ln_rmssd": 3.773909177084298,
+     "REM_ln_rmssd": 4.002913426879904,
+     "p_awake_age": 0.013247513735752546,
+     "p_night_age": 0.006682385420843066
+    },
+    {
+     "subject": "n5",
+     "group": "healthy",
+     "age": 35,
+     "W_ln_rmssd": null,
+     "REM_ln_rmssd": 3.422483366595866,
+     "p_awake_age": 0.19085684769537986,
+     "p_night_age": 0.0827352705501101
+    },
+    {
+     "subject": "n6",
+     "group": "healthy",
+     "age": 31,
+     "W_ln_rmssd": 4.154658838978735,
+     "REM_ln_rmssd": 4.3870718060177225,
+     "p_awake_age": 0.01381300904181168,
+     "p_night_age": 0.010190134126499896
+    },
+    {
+     "subject": "n7",
+     "group": "healthy",
+     "age": 31,
+     "W_ln_rmssd": 3.911511053274924,
+     "REM_ln_rmssd": 3.3406575462056365,
+     "p_awake_age": 0.02115094443745886,
+     "p_night_age": 0.015009279428972023
+    },
+    {
+     "subject": "n8",
+     "group": "healthy",
+     "age": 42,
+     "W_ln_rmssd": 2.70728595951167,
+     "REM_ln_rmssd": 2.6452158820887774,
+     "p_awake_age": 0.4865796158262232,
+     "p_night_age": 0.6308212406856438
+    },
+    {
+     "subject": "n9",
+     "group": "healthy",
+     "age": 31,
+     "W_ln_rmssd": 4.089447757587045,
+     "REM_ln_rmssd": 4.230393616072147,
+     "p_awake_age": 0.02277103444499776,
+     "p_night_age": 0.02582194889020365
+    },
+    {
+     "subject": "rbd1",
+     "group": "rbd",
+     "age": 58,
+     "W_ln_rmssd": 2.601986090430288,
+     "REM_ln_rmssd": 2.7955186676691737,
+     "p_awake_age": 0.7688986341853672,
+     "p_night_age": 0.7980413960410249
+    },
+    {
+     "subject": "rbd10",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.7121137667487614,
+     "REM_ln_rmssd": 3.530354250186118,
+     "p_awake_age": 0.9468493778529834,
+     "p_night_age": 0.8337172659072447
+    },
+    {
+     "subject": "rbd11",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.723150150878778,
+     "REM_ln_rmssd": 3.530354250186118,
+     "p_awake_age": 0.9463707065551992,
+     "p_night_age": 0.8125205232070504
+    },
+    {
+     "subject": "rbd12",
+     "group": "rbd",
+     "age": 76,
+     "W_ln_rmssd": 2.4060563085715385,
+     "REM_ln_rmssd": 3.140369150119445,
+     "p_awake_age": 0.9897196865337841,
+     "p_night_age": 0.9945779274752727
+    },
+    {
+     "subject": "rbd13",
+     "group": "rbd",
+     "age": 61,
+     "W_ln_rmssd": 2.3578951068394756,
+     "REM_ln_rmssd": 2.411736203409046,
+     "p_awake_age": 0.7721646016899636,
+     "p_night_age": 0.803757012718894
+    },
+    {
+     "subject": "rbd14",
+     "group": "rbd",
+     "age": 66,
+     "W_ln_rmssd": 3.030449573505024,
+     "REM_ln_rmssd": 2.6918212170758586,
+     "p_awake_age": 0.8701807338597962,
+     "p_night_age": 0.9063776672770614
+    },
+    {
+     "subject": "rbd15",
+     "group": "rbd",
+     "age": 69,
+     "W_ln_rmssd": 2.7469725511520853,
+     "REM_ln_rmssd": 2.682583086346619,
+     "p_awake_age": 0.8461936971610426,
+     "p_night_age": 0.7916367895054548
+    },
+    {
+     "subject": "rbd16",
+     "group": "rbd",
+     "age": 65,
+     "W_ln_rmssd": 1.64939686577199,
+     "REM_ln_rmssd": 1.747664070961342,
+     "p_awake_age": 0.96584915362951,
+     "p_night_age": 0.9730316533860361
+    },
+    {
+     "subject": "rbd17",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 2.834733806812231,
+     "REM_ln_rmssd": 2.416873349574104,
+     "p_awake_age": 0.8934140728487345,
+     "p_night_age": 0.8536616226466411
+    },
+    {
+     "subject": "rbd18",
+     "group": "rbd",
+     "age": 59,
+     "W_ln_rmssd": 2.2355642642820976,
+     "REM_ln_rmssd": 1.9616776338398225,
+     "p_awake_age": 0.8530516971880242,
+     "p_night_age": 0.8996479602730341
+    },
+    {
+     "subject": "rbd19",
+     "group": "rbd",
+     "age": 65,
+     "W_ln_rmssd": 3.4351441195269112,
+     "REM_ln_rmssd": 3.691922441730982,
+     "p_awake_age": 0.8355156412310525,
+     "p_night_age": 0.8393440505713454
+    },
+    {
+     "subject": "rbd2",
+     "group": "rbd",
+     "age": 77,
+     "W_ln_rmssd": 2.379432922431506,
+     "REM_ln_rmssd": 2.479105334256265,
+     "p_awake_age": 0.9837442667718473,
+     "p_night_age": 0.9835557765006648
+    },
+    {
+     "subject": "rbd20",
+     "group": "rbd",
+     "age": 72,
+     "W_ln_rmssd": 3.471032882172618,
+     "REM_ln_rmssd": 3.1439923447500826,
+     "p_awake_age": 0.9384368060268996,
+     "p_night_age": 0.9747941806598182
+    },
+    {
+     "subject": "rbd21",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 3.148903618759199,
+     "REM_ln_rmssd": 2.2859384075177838,
+     "p_awake_age": 0.9300433829276342,
+     "p_night_age": 0.9484263841148195
+    },
+    {
+     "subject": "rbd22",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 2.749805105004989,
+     "REM_ln_rmssd": 2.910358541495012,
+     "p_awake_age": 0.9027141240652995,
+     "p_night_age": 0.9283154014229398
+    },
+    {
+     "subject": "rbd3",
+     "group": "rbd",
+     "age": 81,
+     "W_ln_rmssd": 2.9366218201586722,
+     "REM_ln_rmssd": 3.2482993102429405,
+     "p_awake_age": 0.9848872300939213,
+     "p_night_age": 0.986905009236383
+    },
+    {
+     "subject": "rbd4",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 1.519440037718468,
+     "REM_ln_rmssd": 2.122397781796624,
+     "p_awake_age": 0.9861114512237812,
+     "p_night_age": 0.9987970259601653
+    },
+    {
+     "subject": "rbd5",
+     "group": "rbd",
+     "age": 75,
+     "W_ln_rmssd": 3.7348646350474772,
+     "REM_ln_rmssd": 2.974717918701081,
+     "p_awake_age": 0.9736343334058349,
+     "p_night_age": 0.9908068742685696
+    },
+    {
+     "subject": "rbd6",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.395609462367747,
+     "REM_ln_rmssd": 2.59679049096678,
+     "p_awake_age": 0.98054099184466,
+     "p_night_age": 0.9891325053954747
+    },
+    {
+     "subject": "rbd7",
+     "group": "rbd",
+     "age": 72,
+     "W_ln_rmssd": 3.1628440947825007,
+     "REM_ln_rmssd": 3.1576656360085598,
+     "p_awake_age": 0.9584943187944903,
+     "p_night_age": 0.9867066195551731
+    },
+    {
+     "subject": "rbd8",
+     "group": "rbd",
+     "age": 82,
+     "W_ln_rmssd": 2.9479179848039143,
+     "REM_ln_rmssd": 2.796785228639191,
+     "p_awake_age": 0.9910107805956949,
+     "p_night_age": 0.9958909583076689
+    },
+    {
+     "subject": "rbd9",
+     "group": "rbd",
+     "age": 76,
+     "W_ln_rmssd": 2.178558597735128,
+     "REM_ln_rmssd": 2.2953532351715515,
+     "p_awake_age": 0.9821366160373328,
+     "p_night_age": 0.991713170018046
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "title": "RBD vs age-similar sleep-clinic patients (primary)",
+   "n_rbd": 22,
+   "n_other": 21,
+   "age_rbd": [
+    70.72727272727273,
+    58.0,
+    82.0
+   ],
+   "age_other": [
+    61.76190476190476,
+    50.0,
+    82.0
+   ],
+   "effect_g": {
+    "W_ln_rmssd": -0.37445645203718403,
+    "W_hr": -1.1154671000206768,
+    "REM_ln_rmssd": -0.712997746196214,
+    "N2_ln_rmssd": -0.8368863290134272
+   },
+   "models": {
+    "age only": {
+     "auc": 0.7554112554112554,
+     "auc_ci": [
+      0.5952380952380952,
+      0.9097313596491228
+     ],
+     "balanced_acc": 0.7683982683982684,
+     "sensitivity": 0.7272727272727273,
+     "specificity": 0.8095238095238095,
+     "perm_p": 0.004975124378109453
+    },
+    "awake ECG": {
+     "auc": 0.8896103896103896,
+     "auc_ci": [
+      0.7755555555555556,
+      0.9692982456140351
+     ],
+     "balanced_acc": 0.7673160173160173,
+     "sensitivity": 0.7727272727272727,
+     "specificity": 0.7619047619047619,
+     "perm_p": 0.004975124378109453
+    },
+    "awake ECG + age": {
+     "auc": 0.8679653679653679,
+     "auc_ci": [
+      0.7478256102212052,
+      0.9608695652173913
+     ],
+     "balanced_acc": 0.7673160173160173,
+     "sensitivity": 0.7727272727272727,
+     "specificity": 0.7619047619047619,
+     "perm_p": 0.004975124378109453
+    },
+    "night ECG": {
+     "auc": 0.9242424242424242,
+     "auc_ci": [
+      0.8260516657255788,
+      0.9826105778279691
+     ],
+     "balanced_acc": 0.7673160173160173,
+     "sensitivity": 0.7727272727272727,
+     "specificity": 0.7619047619047619,
+     "perm_p": 0.004975124378109453
+    },
+    "night ECG + age": {
+     "auc": 0.9177489177489178,
+     "auc_ci": [
+      0.8285636645962734,
+      0.9869565217391304
+     ],
+     "balanced_acc": 0.7673160173160173,
+     "sensitivity": 0.7727272727272727,
+     "specificity": 0.7619047619047619,
+     "perm_p": 0.004975124378109453
+    }
+   },
+   "delta_auc": {
+    "awake ECG + age": [
+     0.11255411255411252,
+     -0.004348779557589602,
+     0.22889326765188836
+    ],
+    "night ECG + age": [
+     0.16233766233766234,
+     0.03093944099378882,
+     0.3116937229437229
+    ]
+   },
+   "examples": [
+    {
+     "subject": "ins1",
+     "group": "clinic",
+     "age": 54,
+     "W_ln_rmssd": 2.6332741986555357,
+     "REM_ln_rmssd": 2.7850784010053427,
+     "p_awake_age": 0.2851644661843678,
+     "p_night_age": 0.1741855856212088
+    },
+    {
+     "subject": "ins2",
+     "group": "clinic",
+     "age": 58,
+     "W_ln_rmssd": 3.2099432051176535,
+     "REM_ln_rmssd": 3.205564180430542,
+     "p_awake_age": 0.034473475906072915,
+     "p_night_age": 0.04879762306458844
+    },
+    {
+     "subject": "ins3",
+     "group": "clinic",
+     "age": 82,
+     "W_ln_rmssd": 2.233090041434835,
+     "REM_ln_rmssd": 2.762231270319093,
+     "p_awake_age": 0.905522358820833,
+     "p_night_age": 0.9346181508021463
+    },
+    {
+     "subject": "ins4",
+     "group": "clinic",
+     "age": 58,
+     "W_ln_rmssd": 2.505722232350947,
+     "REM_ln_rmssd": 2.5393571540250135,
+     "p_awake_age": 0.31284198095333854,
+     "p_night_age": 0.5385664117472936
+    },
+    {
+     "subject": "ins5",
+     "group": "clinic",
+     "age": 59,
+     "W_ln_rmssd": 2.324549959056066,
+     "REM_ln_rmssd": 2.4972655366092016,
+     "p_awake_age": 0.18660823588717823,
+     "p_night_age": 0.1370443530842364
+    },
+    {
+     "subject": "ins6",
+     "group": "clinic",
+     "age": 54,
+     "W_ln_rmssd": 3.0522947111647043,
+     "REM_ln_rmssd": 3.0497677022751764,
+     "p_awake_age": 0.4191808538953259,
+     "p_night_age": 0.15672878591746406
+    },
+    {
+     "subject": "ins8",
+     "group": "clinic",
+     "age": 64,
+     "W_ln_rmssd": 3.146797470153223,
+     "REM_ln_rmssd": 3.1271060720296022,
+     "p_awake_age": 0.10292041842970187,
+     "p_night_age": 0.1647500900422853
+    },
+    {
+     "subject": "ins9",
+     "group": "clinic",
+     "age": 72,
+     "W_ln_rmssd": 4.219701518066078,
+     "REM_ln_rmssd": 4.313272505379054,
+     "p_awake_age": 0.42492815622242597,
+     "p_night_age": 0.3342906114225642
+    },
+    {
+     "subject": "plm1",
+     "group": "clinic",
+     "age": 61,
+     "W_ln_rmssd": 2.7766584484278374,
+     "REM_ln_rmssd": 3.388577250469929,
+     "p_awake_age": 0.0502844639435503,
+     "p_night_age": 0.040710149976304344
+    },
+    {
+     "subject": "plm10",
+     "group": "clinic",
+     "age": 50,
+     "W_ln_rmssd": 2.920272751602794,
+     "REM_ln_rmssd": 2.796608843105667,
+     "p_awake_age": 0.19078796909293988,
+     "p_night_age": 0.14094623572040033
+    },
+    {
+     "subject": "plm2",
+     "group": "clinic",
+     "age": 52,
+     "W_ln_rmssd": 3.3779411211067965,
+     "REM_ln_rmssd": 3.5703043754267556,
+     "p_awake_age": 0.04949132506491715,
+     "p_night_age": 0.014330291624140217
+    },
+    {
+     "subject": "plm3",
+     "group": "clinic",
+     "age": 52,
+     "W_ln_rmssd": 2.9770108258420596,
+     "REM_ln_rmssd": 3.5533973600877777,
+     "p_awake_age": 0.03929603111674371,
+     "p_night_age": 0.002987324390446068
+    },
+    {
+     "subject": "plm4",
+     "group": "clinic",
+     "age": 62,
+     "W_ln_rmssd": 3.1576324712672452,
+     "REM_ln_rmssd": 2.536599248619555,
+     "p_awake_age": 0.04707249350409656,
+     "p_night_age": 0.053457553107909846
+    },
+    {
+     "subject": "plm6",
+     "group": "clinic",
+     "age": 58,
+     "W_ln_rmssd": 2.541329152256551,
+     "REM_ln_rmssd": 3.010818009847084,
+     "p_awake_age": 0.17064062379614028,
+     "p_night_age": 0.14385761320041415
+    },
+    {
+     "subject": "plm7",
+     "group": "clinic",
+     "age": 58,
+     "W_ln_rmssd": 2.6251964546189526,
+     "REM_ln_rmssd": 3.0051844466646305,
+     "p_awake_age": 0.050703783187891226,
+     "p_night_age": 0.018254767599022073
+    },
+    {
+     "subject": "plm8",
+     "group": "clinic",
+     "age": 60,
+     "W_ln_rmssd": 2.794248940226873,
+     "REM_ln_rmssd": 3.157696702658624,
+     "p_awake_age": 0.32491083877005233,
+     "p_night_age": 0.10598491045830266
+    },
+    {
+     "subject": "plm9",
+     "group": "clinic",
+     "age": 58,
+     "W_ln_rmssd": 2.866984922922974,
+     "REM_ln_rmssd": 3.0380580911337756,
+     "p_awake_age": 0.09139615190865237,
+     "p_night_age": 0.03743710373348437
+    },
+    {
+     "subject": "rbd1",
+     "group": "rbd",
+     "age": 58,
+     "W_ln_rmssd": 2.601986090430288,
+     "REM_ln_rmssd": 2.7955186676691737,
+     "p_awake_age": 0.5023872970051975,
+     "p_night_age": 0.3753867235114644
+    },
+    {
+     "subject": "rbd10",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.7121137667487614,
+     "REM_ln_rmssd": 3.530354250186118,
+     "p_awake_age": 0.5993440602275244,
+     "p_night_age": 0.45753631740860556
+    },
+    {
+     "subject": "rbd11",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.723150150878778,
+     "REM_ln_rmssd": 3.530354250186118,
+     "p_awake_age": 0.5952870373583495,
+     "p_night_age": 0.427895287752161
+    },
+    {
+     "subject": "rbd12",
+     "group": "rbd",
+     "age": 76,
+     "W_ln_rmssd": 2.4060563085715385,
+     "REM_ln_rmssd": 3.140369150119445,
+     "p_awake_age": 0.9831912736809414,
+     "p_night_age": 0.9965265092752984
+    },
+    {
+     "subject": "rbd13",
+     "group": "rbd",
+     "age": 61,
+     "W_ln_rmssd": 2.3578951068394756,
+     "REM_ln_rmssd": 2.411736203409046,
+     "p_awake_age": 0.19675386048035962,
+     "p_night_age": 0.6066550686535304
+    },
+    {
+     "subject": "rbd14",
+     "group": "rbd",
+     "age": 66,
+     "W_ln_rmssd": 3.030449573505024,
+     "REM_ln_rmssd": 2.6918212170758586,
+     "p_awake_age": 0.7244097171855637,
+     "p_night_age": 0.8202444701901969
+    },
+    {
+     "subject": "rbd15",
+     "group": "rbd",
+     "age": 69,
+     "W_ln_rmssd": 2.7469725511520853,
+     "REM_ln_rmssd": 2.682583086346619,
+     "p_awake_age": 0.23677552339087823,
+     "p_night_age": 0.4912055807181691
+    },
+    {
+     "subject": "rbd16",
+     "group": "rbd",
+     "age": 65,
+     "W_ln_rmssd": 1.64939686577199,
+     "REM_ln_rmssd": 1.747664070961342,
+     "p_awake_age": 0.8643359084346366,
+     "p_night_age": 0.9556898268139037
+    },
+    {
+     "subject": "rbd17",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 2.834733806812231,
+     "REM_ln_rmssd": 2.416873349574104,
+     "p_awake_age": 0.42645792261645304,
+     "p_night_age": 0.5717634765429699
+    },
+    {
+     "subject": "rbd18",
+     "group": "rbd",
+     "age": 59,
+     "W_ln_rmssd": 2.2355642642820976,
+     "REM_ln_rmssd": 1.9616776338398225,
+     "p_awake_age": 0.6561213130502095,
+     "p_night_age": 0.8578752960592454
+    },
+    {
+     "subject": "rbd19",
+     "group": "rbd",
+     "age": 65,
+     "W_ln_rmssd": 3.4351441195269112,
+     "REM_ln_rmssd": 3.691922441730982,
+     "p_awake_age": 0.7423712934366447,
+     "p_night_age": 0.5785447324233731
+    },
+    {
+     "subject": "rbd2",
+     "group": "rbd",
+     "age": 77,
+     "W_ln_rmssd": 2.379432922431506,
+     "REM_ln_rmssd": 2.479105334256265,
+     "p_awake_age": 0.866741853019965,
+     "p_night_age": 0.701278648094819
+    },
+    {
+     "subject": "rbd20",
+     "group": "rbd",
+     "age": 72,
+     "W_ln_rmssd": 3.471032882172618,
+     "REM_ln_rmssd": 3.1439923447500826,
+     "p_awake_age": 0.9101605573691849,
+     "p_night_age": 0.9856992919330515
+    },
+    {
+     "subject": "rbd21",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 3.148903618759199,
+     "REM_ln_rmssd": 2.2859384075177838,
+     "p_awake_age": 0.49802886526133167,
+     "p_night_age": 0.908222150787629
+    },
+    {
+     "subject": "rbd22",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 2.749805105004989,
+     "REM_ln_rmssd": 2.910358541495012,
+     "p_awake_age": 0.37974405863624805,
+     "p_night_age": 0.2301783736595307
+    },
+    {
+     "subject": "rbd3",
+     "group": "rbd",
+     "age": 81,
+     "W_ln_rmssd": 2.9366218201586722,
+     "REM_ln_rmssd": 3.2482993102429405,
+     "p_awake_age": 0.918413750122716,
+     "p_night_age": 0.9377336649267674
+    },
+    {
+     "subject": "rbd4",
+     "group": "rbd",
+     "age": 70,
+     "W_ln_rmssd": 1.519440037718468,
+     "REM_ln_rmssd": 2.122397781796624,
+     "p_awake_age": 0.9357280678100425,
+     "p_night_age": 0.9956277234701018
+    },
+    {
+     "subject": "rbd5",
+     "group": "rbd",
+     "age": 75,
+     "W_ln_rmssd": 3.7348646350474772,
+     "REM_ln_rmssd": 2.974717918701081,
+     "p_awake_age": 0.9153094026246804,
+     "p_night_age": 0.9923537247408607
+    },
+    {
+     "subject": "rbd6",
+     "group": "rbd",
+     "age": 73,
+     "W_ln_rmssd": 2.395609462367747,
+     "REM_ln_rmssd": 2.59679049096678,
+     "p_awake_age": 0.9640457755995624,
+     "p_night_age": 0.9352968459508991
+    },
+    {
+     "subject": "rbd7",
+     "group": "rbd",
+     "age": 72,
+     "W_ln_rmssd": 3.1628440947825007,
+     "REM_ln_rmssd": 3.1576656360085598,
+     "p_awake_age": 0.9173367422373528,
+     "p_night_age": 0.9827749253790896
+    },
+    {
+     "subject": "rbd8",
+     "group": "rbd",
+     "age": 82,
+     "W_ln_rmssd": 2.9479179848039143,
+     "REM_ln_rmssd": 2.796785228639191,
+     "p_awake_age": 0.9776652576684493,
+     "p_night_age": 0.9882261135172635
+    },
+    {
+     "subject": "rbd9",
+     "group": "rbd",
+     "age": 76,
+     "W_ln_rmssd": 2.178558597735128,
+     "REM_ln_rmssd": 2.2953532351715515,
+     "p_awake_age": 0.8955985050083289,
+     "p_night_age": 0.9307502083913027
+    },
+    {
+     "subject": "sdb1",
+     "group": "clinic",
+     "age": 65,
+     "W_ln_rmssd": null,
+     "REM_ln_rmssd": null,
+     "p_awake_age": 0.5314147736678372,
+     "p_night_age": 0.5418024526360384
+    },
+    {
+     "subject": "sdb2",
+     "group": "clinic",
+     "age": 77,
+     "W_ln_rmssd": null,
+     "REM_ln_rmssd": null,
+     "p_awake_age": 0.6580094478218931,
+     "p_night_age": 0.7512485721326261
+    },
+    {
+     "subject": "sdb3",
+     "group": "clinic",
+     "age": 78,
+     "W_ln_rmssd": 2.689516777703095,
+     "REM_ln_rmssd": 3.79344859138758,
+     "p_awake_age": 0.9089470246536083,
+     "p_night_age": 0.18305154328677484
+    },
+    {
+     "subject": "sdb4",
+     "group": "clinic",
+     "age": 65,
+     "W_ln_rmssd": null,
+     "REM_ln_rmssd": null,
+     "p_awake_age": 0.5314147736678372,
+     "p_night_age": 0.5418024526360384
+    }
+   ]
+  }
+ ],
+ "quality": {
+  "ins1": {
+   "windows": {
+    "W": 21,
+    "N2": 93,
+    "N3": 25,
+    "REM": 26
+   },
+   "rejected_beats": 0.03122668815086682,
+   "ecg_fs_orig": 128.0,
+   "hours": 13.333333333333334
+  },
+  "ins2": {
+   "windows": {
+    "W": 162,
+    "N2": 83,
+    "N3": 28,
+    "REM": 45
+   },
+   "rejected_beats": 0.002679147303487839,
+   "ecg_fs_orig": 512.0,
+   "hours": 13.958333333333334
+  },
+  "ins3": {
+   "windows": {
+    "W": 42,
+    "N2": 24,
+    "N3": 31,
+    "REM": 15
+   },
+   "rejected_beats": 0.009209209209209201,
+   "ecg_fs_orig": 256.0,
+   "hours": 8.58361328125
+  },
+  "ins4": {
+   "windows": {
+    "W": 9,
+    "N2": 55,
+    "N3": 27,
+    "REM": 29
+   },
+   "rejected_beats": 0.00465611558859147,
+   "ecg_fs_orig": 512.0,
+   "hours": 10.608612738715278
+  },
+  "ins5": {
+   "windows": {
+    "W": 163,
+    "N2": 74,
+    "N3": 33,
+    "REM": 31
+   },
+   "rejected_beats": 0.011306400445039166,
+   "ecg_fs_orig": 512.0,
+   "hours": 14.333333333333334
+  },
+  "ins6": {
+   "windows": {
+    "W": 25,
+    "N2": 40,
+    "N3": 34,
+    "REM": 14
+   },
+   "rejected_beats": 0.12763912664804633,
+   "ecg_fs_orig": 512.0,
+   "hours": 13.416666666666666
+  },
+  "ins8": {
+   "windows": {
+    "W": 27,
+    "N2": 43,
+    "N3": 34,
+    "REM": 15
+   },
+   "rejected_beats": 0.03041905977451609,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.333333333333334
+  },
+  "ins9": {
+   "windows": {
+    "W": 60,
+    "N2": 26,
+    "N3": 12,
+    "REM": 2
+   },
+   "rejected_beats": 0.051628828703542795,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.308333333333334
+  },
+  "n1": {
+   "windows": {
+    "W": 4,
+    "N2": 92,
+    "N3": 60,
+    "REM": 47
+   },
+   "rejected_beats": 0.006049113036798781,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.616666666666667
+  },
+  "n10": {
+   "windows": {
+    "W": 12,
+    "N2": 47,
+    "N3": 57,
+    "REM": 40
+   },
+   "rejected_beats": 0.004571185584819393,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.166666666666666
+  },
+  "n11": {
+   "windows": {
+    "W": 9,
+    "N2": 50,
+    "N3": 66,
+    "REM": 65
+   },
+   "rejected_beats": 0.012153448429560565,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.783333333333333
+  },
+  "n12": {
+   "windows": {
+    "W": 1,
+    "N2": 78,
+    "N3": 42,
+    "REM": 55
+   },
+   "rejected_beats": 0.002652259332023621,
+   "ecg_fs_orig": 100.0,
+   "hours": 8.25
+  },
+  "n13": {
+   "windows": {
+    "W": 8,
+    "N2": 34,
+    "N3": 24,
+    "REM": 14
+   },
+   "rejected_beats": 0.06783158166226066,
+   "ecg_fs_orig": 100.0,
+   "hours": 8.174166666666666
+  },
+  "n14": {
+   "windows": {
+    "W": 25,
+    "N2": 61,
+    "N3": 53,
+    "REM": 30
+   },
+   "rejected_beats": 0.004740922527748381,
+   "ecg_fs_orig": 200.0,
+   "hours": 8.20861111111111
+  },
+  "n15": {
+   "windows": {
+    "W": 1,
+    "N2": 83,
+    "N3": 37,
+    "REM": 33
+   },
+   "rejected_beats": 0.03149683399699721,
+   "ecg_fs_orig": 200.0,
+   "hours": 8.23611111111111
+  },
+  "n2": {
+   "windows": {
+    "W": 0,
+    "N2": 62,
+    "N3": 37,
+    "REM": 16
+   },
+   "rejected_beats": 0.08261438995488846,
+   "ecg_fs_orig": 512.0,
+   "hours": 12.25
+  },
+  "n3": {
+   "windows": {
+    "W": 3,
+    "N2": 61,
+    "N3": 53,
+    "REM": 36
+   },
+   "rejected_beats": 0.0420936276999373,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.183612738715278
+  },
+  "n4": {
+   "windows": {
+    "W": 28,
+    "N2": 63,
+    "N3": 25,
+    "REM": 36
+   },
+   "rejected_beats": 0.07062419982755463,
+   "ecg_fs_orig": 200.0,
+   "hours": 9.927777777777777
+  },
+  "n5": {
+   "windows": {
+    "W": 0,
+    "N2": 71,
+    "N3": 57,
+    "REM": 41
+   },
+   "rejected_beats": 0.0081276902922226,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.733612738715278
+  },
+  "n6": {
+   "windows": {
+    "W": 4,
+    "N2": 76,
+    "N3": 37,
+    "REM": 42
+   },
+   "rejected_beats": 0.027995481183365145,
+   "ecg_fs_orig": 128.0,
+   "hours": 8.784722222222221
+  },
+  "n7": {
+   "windows": {
+    "W": 3,
+    "N2": 70,
+    "N3": 47,
+    "REM": 40
+   },
+   "rejected_beats": 0.02238046795523907,
+   "ecg_fs_orig": 128.0,
+   "hours": 8.205555555555556
+  },
+  "n8": {
+   "windows": {
+    "W": 16,
+    "N2": 72,
+    "N3": 41,
+    "REM": 36
+   },
+   "rejected_beats": 0.007688181655641002,
+   "ecg_fs_orig": 200.0,
+   "hours": 8.344444444444445
+  },
+  "n9": {
+   "windows": {
+    "W": 15,
+    "N2": 89,
+    "N3": 34,
+    "REM": 39
+   },
+   "rejected_beats": 0.02341537791330861,
+   "ecg_fs_orig": 128.0,
+   "hours": 8.8725
+  },
+  "plm1": {
+   "windows": {
+    "W": 57,
+    "N2": 36,
+    "N3": 69,
+    "REM": 26
+   },
+   "rejected_beats": 0.037084837363124845,
+   "ecg_fs_orig": 128.0,
+   "hours": 10.966666666666667
+  },
+  "plm10": {
+   "windows": {
+    "W": 47,
+    "N2": 72,
+    "N3": 31,
+    "REM": 26
+   },
+   "rejected_beats": 0.0056911523116639495,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.366666666666667
+  },
+  "plm2": {
+   "windows": {
+    "W": 22,
+    "N2": 42,
+    "N3": 35,
+    "REM": 24
+   },
+   "rejected_beats": 0.047725069127733666,
+   "ecg_fs_orig": 512.0,
+   "hours": 7.525
+  },
+  "plm3": {
+   "windows": {
+    "W": 13,
+    "N2": 27,
+    "N3": 33,
+    "REM": 21
+   },
+   "rejected_beats": 0.09304730894464663,
+   "ecg_fs_orig": 512.0,
+   "hours": 7.0
+  },
+  "plm4": {
+   "windows": {
+    "W": 30,
+    "N2": 33,
+    "N3": 62,
+    "REM": 13
+   },
+   "rejected_beats": 0.006760920471151621,
+   "ecg_fs_orig": 512.0,
+   "hours": 11.608333333333333
+  },
+  "plm6": {
+   "windows": {
+    "W": 25,
+    "N2": 35,
+    "N3": 6,
+    "REM": 5
+   },
+   "rejected_beats": 0.06558051663829711,
+   "ecg_fs_orig": 512.0,
+   "hours": 10.533333333333333
+  },
+  "plm7": {
+   "windows": {
+    "W": 13,
+    "N2": 72,
+    "N3": 39,
+    "REM": 42
+   },
+   "rejected_beats": 0.014081219853742,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.766666666666667
+  },
+  "plm8": {
+   "windows": {
+    "W": 5,
+    "N2": 48,
+    "N3": 38,
+    "REM": 33
+   },
+   "rejected_beats": 0.003850805168353344,
+   "ecg_fs_orig": 512.0,
+   "hours": 7.658612738715278
+  },
+  "plm9": {
+   "windows": {
+    "W": 14,
+    "N2": 47,
+    "N3": 63,
+    "REM": 51
+   },
+   "rejected_beats": 0.003044227455485382,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.733612738715278
+  },
+  "rbd1": {
+   "windows": {
+    "W": 9,
+    "N2": 55,
+    "N3": 28,
+    "REM": 23
+   },
+   "rejected_beats": 0.007651577755333094,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.408612738715277
+  },
+  "rbd10": {
+   "windows": {
+    "W": 69,
+    "N2": 23,
+    "N3": 22,
+    "REM": 14
+   },
+   "rejected_beats": 0.012371202774350554,
+   "ecg_fs_orig": 512.0,
+   "hours": 7.150279405381944
+  },
+  "rbd11": {
+   "windows": {
+    "W": 68,
+    "N2": 22,
+    "N3": 22,
+    "REM": 14
+   },
+   "rejected_beats": 0.012371202774350554,
+   "ecg_fs_orig": 512.0,
+   "hours": 7.150279405381944
+  },
+  "rbd12": {
+   "windows": {
+    "W": 10,
+    "N2": 93,
+    "N3": 48,
+    "REM": 30
+   },
+   "rejected_beats": 0.004035745171519167,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.94194607204861
+  },
+  "rbd13": {
+   "windows": {
+    "W": 52,
+    "N2": 84,
+    "N3": 16,
+    "REM": 35
+   },
+   "rejected_beats": 0.001149145875229296,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.691666666666666
+  },
+  "rbd14": {
+   "windows": {
+    "W": 13,
+    "N2": 58,
+    "N3": 49,
+    "REM": 57
+   },
+   "rejected_beats": 0.001196713888349854,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.300279405381945
+  },
+  "rbd15": {
+   "windows": {
+    "W": 57,
+    "N2": 52,
+    "N3": 37,
+    "REM": 30
+   },
+   "rejected_beats": 0.0014752810249996084,
+   "ecg_fs_orig": 512.0,
+   "hours": 14.141946072048611
+  },
+  "rbd16": {
+   "windows": {
+    "W": 26,
+    "N2": 109,
+    "N3": 30,
+    "REM": 22
+   },
+   "rejected_beats": 0.0019300197543198339,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.150279405381944
+  },
+  "rbd17": {
+   "windows": {
+    "W": 40,
+    "N2": 35,
+    "N3": 43,
+    "REM": 26
+   },
+   "rejected_beats": 0.030281244608040492,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.700279405381945
+  },
+  "rbd18": {
+   "windows": {
+    "W": 51,
+    "N2": 60,
+    "N3": 40,
+    "REM": 16
+   },
+   "rejected_beats": 0.0008231273851986298,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.166666666666666
+  },
+  "rbd19": {
+   "windows": {
+    "W": 73,
+    "N2": 47,
+    "N3": 21,
+    "REM": 23
+   },
+   "rejected_beats": 0.002740330099533783,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.575
+  },
+  "rbd2": {
+   "windows": {
+    "W": 47,
+    "N2": 57,
+    "N3": 45,
+    "REM": 33
+   },
+   "rejected_beats": 0.022944737355985123,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.95
+  },
+  "rbd20": {
+   "windows": {
+    "W": 26,
+    "N2": 26,
+    "N3": 76,
+    "REM": 33
+   },
+   "rejected_beats": 0.012612322198492953,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.44194607204861
+  },
+  "rbd21": {
+   "windows": {
+    "W": 41,
+    "N2": 52,
+    "N3": 32,
+    "REM": 23
+   },
+   "rejected_beats": 0.006100085566811075,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.433333333333334
+  },
+  "rbd22": {
+   "windows": {
+    "W": 20,
+    "N2": 63,
+    "N3": 30,
+    "REM": 54
+   },
+   "rejected_beats": 0.03154873199378505,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.825
+  },
+  "rbd3": {
+   "windows": {
+    "W": 41,
+    "N2": 87,
+    "N3": 34,
+    "REM": 11
+   },
+   "rejected_beats": 0.03414335931529877,
+   "ecg_fs_orig": 512.0,
+   "hours": 10.083333333333334
+  },
+  "rbd4": {
+   "windows": {
+    "W": 21,
+    "N2": 87,
+    "N3": 79,
+    "REM": 55
+   },
+   "rejected_beats": 0.019648615785856527,
+   "ecg_fs_orig": 512.0,
+   "hours": 14.31694607204861
+  },
+  "rbd5": {
+   "windows": {
+    "W": 10,
+    "N2": 37,
+    "N3": 31,
+    "REM": 13
+   },
+   "rejected_beats": 0.12143108354381815,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.666666666666666
+  },
+  "rbd6": {
+   "windows": {
+    "W": 9,
+    "N2": 40,
+    "N3": 20,
+    "REM": 23
+   },
+   "rejected_beats": 0.030352816223572,
+   "ecg_fs_orig": 512.0,
+   "hours": 15.166666666666666
+  },
+  "rbd7": {
+   "windows": {
+    "W": 54,
+    "N2": 63,
+    "N3": 26,
+    "REM": 12
+   },
+   "rejected_beats": 0.016875268320068693,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.783612738715277
+  },
+  "rbd8": {
+   "windows": {
+    "W": 12,
+    "N2": 18,
+    "N3": 127,
+    "REM": 26
+   },
+   "rejected_beats": 0.006460715877023571,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.950279405381945
+  },
+  "rbd9": {
+   "windows": {
+    "W": 43,
+    "N2": 54,
+    "N3": 73,
+    "REM": 39
+   },
+   "rejected_beats": 0.002881988822895476,
+   "ecg_fs_orig": 512.0,
+   "hours": 9.850279405381944
+  },
+  "sdb1": {
+   "windows": {
+    "W": 0,
+    "N2": 0,
+    "N3": 0,
+    "REM": 0
+   },
+   "rejected_beats": 0.3738436632747456,
+   "ecg_fs_orig": 128.0,
+   "hours": 7.85
+  },
+  "sdb2": {
+   "windows": {
+    "W": 0,
+    "N2": 0,
+    "N3": 0,
+    "REM": 0
+   },
+   "rejected_beats": 0.35237477290423047,
+   "ecg_fs_orig": 128.0,
+   "hours": 8.550277777777778
+  },
+  "sdb3": {
+   "windows": {
+    "W": 34,
+    "N2": 37,
+    "N3": 52,
+    "REM": 3
+   },
+   "rejected_beats": 0.009424083769633551,
+   "ecg_fs_orig": 512.0,
+   "hours": 8.55
+  },
+  "sdb4": {
+   "windows": {
+    "W": 0,
+    "N2": 0,
+    "N3": 0,
+    "REM": 0
+   },
+   "rejected_beats": 0.3865198751934248,
+   "ecg_fs_orig": 128.0,
+   "hours": 10.858333333333333
+  }
+ },
+ "n_cached": 58,
+ "robustness": {
+  "clinic recorded at 512 Hz only (same rate as all RBD)": {
+   "n_other": 15,
+   "delta_auc": {
+    "awake ECG + age": [
+     0.10909090909090913,
+     0.010000000000000009,
+     0.2360248447204969
+    ],
+    "night ECG + age": [
+     0.14242424242424245,
+     0.018614130434782536,
+     0.28530462184873956
+    ]
+   }
+  },
+  "clinic with < 5 % rejected beats": {
+   "n_other": 14,
+   "delta_auc": {
+    "awake ECG + age": [
+     0.10064935064935066,
+     0.00347222222222221,
+     0.2105307164231649
+    ],
+    "night ECG + age": [
+     0.14935064935064934,
+     0.014516266342353392,
+     0.31272727272727274
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,265 @@
+# ECG · RBD monitor
+
+A low-cost single-lead ECG (AD8232 + ESP8266) and a browser monitor app that screens for a heart-rate pattern linked to **REM sleep behaviour disorder (RBD)**, the strongest early warning sign of Parkinson's disease. The model is trained and tested on the open CAP Sleep Database.
+
+University of Mosul, College of Engineering, Department of Computer Engineering · Saleh Waleed and Othman Mahmood · real-time systems project, 2026.
+
+> [!WARNING]
+> **Research prototype, not a medical device.** It does not diagnose anything; only a sleep study (video-polysomnography) confirms RBD. The AD8232 is not isolated: never use it with a laptop on mains power while electrodes are on a person (see [Safety](#safety)).
+
+![The monitor app in mock mode: a 6-second ECG sweep, the beat-to-beat (RR) chart, heart rate, RMSSD, SDNN and signal quality](docs/img/monitor.png)
+<sub>The monitor app (`make gui-mock`). The trace here is synthetic, as the banner says.</sub>
+
+## Contents
+- [What it does](#what-it-does)
+- [Quick start](#quick-start)
+- [Hardware](#hardware)
+- [How it works](#how-it-works)
+- [Monitor app](#monitor-app)
+- [Results](#results)
+- [Ratings: tracking possible early Parkinson's](#ratings-tracking-possible-early-parkinsons)
+- [Safety](#safety)
+- [Repository layout](#repository-layout)
+- [Next steps](#next-steps) · [References](#references) · [License](#license)
+
+## What it does
+- **Records an ECG** at 250 Hz from three electrodes and streams it over USB, and optionally over Bluetooth.
+- **Shows it live** in a browser app styled like a clinical monitor: ECG sweep, heart rate, heart-rate variability (RMSSD, SDNN), signal quality, alarms with tones and short spoken prompts, and a built-in serial monitor.
+- **Rates a 10-minute awake recording** as LOW, WATCH or HIGH for an RBD-like heart-rate pattern, and tracks each person's ratings over time.
+- **Tests the idea honestly** on 43 real overnight recordings from the CAP Sleep Database, against an age-only baseline (see [Results](#results)).
+
+## Quick start
+Needs macOS or Linux with Python 3, `make`, and (for the board) the Arduino CLI or Arduino IDE.
+
+```bash
+git clone https://github.com/Alex-web0/ecg-rbd-monitor.git
+cd ecg-rbd-monitor
+make setup        # ESP8266 board support + Python packages (pyserial, numpy, matplotlib)
+
+# no hardware needed
+make gui-mock     # the monitor app with a synthetic ECG → http://127.0.0.1:8765
+make test         # 10 hardware-free tests
+make samples      # synthetic people through the device chain → example ratings
+
+# with the board
+make ports        # find the board's serial port
+make flash        # compile and upload the firmware
+make gui          # the monitor app on the board (add PORT=/dev/cu.usbserial-XXX if needed)
+```
+
+The rating model needs the CAP Sleep cache. Without it, the app falls back to a model trained on synthetic data and labels it "MOCK-trained model (meaningless)". To build the real one, run `make cap` (streams 59 recordings from PhysioNet, about 3 h, resumable), then `make model`.
+
+All commands:
+
+```bash
+make gui                                    # monitor app in the browser (live ECG, vitals, record → rating, history)
+make log                                    # live plot, Ctrl+C or close the window to stop
+make log ARGS="--seconds 60 --label rest"   # timed, labelled recording
+make log ARGS="--no-plot --seconds 300"     # record without the plot
+make monitor                                # raw numbers (Arduino CLI serial monitor)
+
+make gui-mock                               # the monitor app fed by a synthetic ECG
+make mock                                   # live logger fed by a synthetic ECG
+make test                                   # 10 hardware-free tests
+make samples                                # synthetic people through the device chain → ratings
+make ratings                                # table of every rating, with a trend per person
+make predict CSV=data/ecg_….csv AGE=60 PERSON=me   # a recording → score + rating (add ARGS=--mock without CAP)
+
+make model-mock                             # whole model pipeline on synthetic subjects (not results)
+make cap                                    # stream 59 CAP Sleep recordings (~3 h, resumable)
+make model                                  # leave-one-subject-out evaluation → docs/results.json
+```
+
+If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command, or `PORT=/dev/cu.ECG-ESP8266` for Bluetooth. Only one program can open a port at a time, so close the Arduino IDE Serial Monitor before using the same port here. If you change `SAMPLE_RATE_HZ` in the `.ino`, pass the same rate with `ARGS="--fs …"`.
+
+## Hardware
+
+| Part | Notes |
+|---|---|
+| AD8232 ECG module | with the 3-lead cable (red RA, yellow LA, green RL) |
+| Disposable gel electrodes | three per recording |
+| NodeMCU V3 (ESP8266) | LoLin or similar; USB-serial chip CH340 or CP2102 |
+| Micro-USB cable | data, not charge-only |
+| HC-05 or HC-06 Bluetooth module | optional, for wireless streaming |
+| USB power bank | optional, powers the board with no cable to the laptop |
+
+### Wiring
+The AD8232 is an instrumentation amplifier made for ECG. It measures the small voltage between the right-arm (RA) and left-arm (LA) electrodes, which is about 1 mV. It uses the third electrode (RL) to cancel common-mode noise, amplifies the result about 1,100 times, and band-pass filters it. Its output is centred at half the supply voltage.
+
+| AD8232 | NodeMCU | Note |
+|---|---|---|
+| 3.3V | 3V | not 5V/VIN |
+| GND | G | shared ground |
+| OUTPUT | A0 | the only analog input |
+| LO+ / LO− | D1 / D2 | optional leads-off detection, enable `USE_LEADS_OFF` |
+
+Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Chest placement (Lead II) gives a cleaner signal than the hands.
+
+### Bluetooth (optional)
+The ESP8266 has Wi-Fi but no Bluetooth, so an HC-05 or HC-06 serial Bluetooth module adds it. The board sends every line to USB and to the module at the same time.
+
+| HC-05 / HC-06 | NodeMCU | Note |
+|---|---|---|
+| VCC | VIN | 5 V from USB or a power bank; the module has its own regulator |
+| GND | G | |
+| RXD | D4 | GPIO2, the ESP8266's second serial output (transmit only) |
+| TXD | — | not needed |
+
+1. **Set the module to 115,200 baud once.** A new module runs at 9,600 baud, too slow for 250 lines/s. At every start the firmware sends the setup commands (name `ECG-ESP8266`, 115,200 baud). An HC-06 takes them by itself. For an HC-05, hold its button while powering the board on (its LED then blinks slowly), wait 3 s, and power-cycle.
+2. **Pair it** in the computer's Bluetooth settings (PIN `1234` or `0000`). It then appears as a serial port such as `/dev/cu.ECG-ESP8266`.
+3. **Use it.** Pick it in the app's source menu, or run `make gui PORT=/dev/cu.ECG-ESP8266`. Everything else works as over USB.
+
+With Bluetooth, the board can run from a USB power bank with no cable to the laptop, which isolates the person from the laptop completely. You can also read Bluetooth in the app while the Arduino Serial Monitor or Serial Plotter reads the USB cable, because each link can only be opened by one program. Some recent macOS versions handle classic Bluetooth serial modules poorly; if the port does not appear, use USB. The Bluetooth path has not yet been tested with a module.
+
+## How it works
+
+```mermaid
+flowchart LR
+  E[3 electrodes<br>RA · LA · RL] --> A[AD8232<br>amplify ≈1100×<br>band-pass ≈0.5–40 Hz]
+  A -->|analog 0–3.3 V| M[ESP8266 A0<br>10-bit ADC<br>250 Hz]
+  M -->|USB serial<br>&quot;512\n&quot; per sample| H[monitor.py / ecg_logger.py<br>parse → 50 Hz notch]
+  M -.->|optional HC-05/HC-06<br>Bluetooth, same lines| H
+  H --> C[data/*.csv]
+  H --> V[vitals<br>HR · RMSSD · SDNN]
+  H --> G[browser app<br>sweep · alarms · history]
+  C --> R[hrv.py + rbd_model.py<br>score → LOW / WATCH / HIGH]
+```
+
+![A real recording from the prototype: a clean stretch with every R peak detected, a clipped stretch, and 390 s of beat-to-beat intervals](docs/img/recording.png)
+<sub>A real recording from the prototype (23 Nov 2026). (a) Clean stretch with P, QRS and T waves; every R peak is detected (▼). (b) The main failure: the signal stuck at the ADC limit from a loose lead or mains interference. (c) Beat-to-beat intervals over the clean 390 s: HR 80 bpm, RMSSD 44 ms, SDNN 66 ms.</sub>
+
+### 1. Firmware (`firmware/parkinson_band/parkinson_band.ino`)
+- Wi-Fi is switched off at boot, because the ESP8266's ADC is noisier while the radio is on.
+- `loop()` samples A0 every 4000 µs (250 Hz). It schedules the next sample from the previous scheduled time, not from "now", so timing errors don't accumulate.
+- Each sample is printed as text (`512\n`) at 115,200 baud. One line is about 5 bytes, so 250 Hz needs about 1.3 kB/s of the roughly 11.5 kB/s link, leaving about 8× headroom.
+- The ADC is 10-bit: 0–1023 over about 0–3.2 V at the pin, or about 3.1 mV per step. A value of 0 means leads off, when that option is enabled.
+- With `USE_BLUETOOTH` (on by default) the same line also goes out on D4 to an HC-05/HC-06 module. At start-up the board first sends the module's setup commands, which the host skips like boot text.
+
+### 2. Host (`host/ecg_logger.py`, shared by the app)
+1. **Parse.** It reads every waiting line, converts it to an integer, clamps it to 0–1023, and skips boot text or partial lines.
+2. **Filter.** A second-order IIR notch at $f_0 = 50$ Hz removes mains hum.
+
+   $$H(z)=\frac{1-2\cos\omega_0\,z^{-1}+z^{-2}}{(1+\alpha)-2\cos\omega_0\,z^{-1}+(1-\alpha)\,z^{-2}},\qquad \omega_0=\frac{2\pi f_0}{f_s},\quad \alpha=\frac{\sin\omega_0}{2Q}$$
+
+   With $f_s = 250$ Hz and $Q = 15$, the notch is about 3.3 Hz wide, so the ECG content in 0.5–40 Hz is untouched. In a test, a pure 50 Hz input of 571 counts peak-to-peak came out at 1.1 counts.
+3. **Log.** Each row is `sample, t_s, iso_timestamp, adc_raw, adc_filtered`.
+   - `t_s = sample / 250` is the exact sample time.
+   - `iso_timestamp` is when the laptop received the line. USB delivers lines in bursts, so it is not used for timing.
+4. **Plot** (`make log`). Every 25 ms it redraws the last 4 s, auto-scales the y-axis, and shows the current value, the signal span and the measured sample rate.
+
+The file name is `data/ecg_YYYYMMDD_HHMMSS[_label].csv`. Recordings stay on your computer: `data/` is not part of this repository.
+
+### 3. Heart-rate variability (`host/hrv.py`)
+R peaks are found with parabolic (sub-sample) interpolation; tests show it recovers RMSSD within 6 % down to 5 ms. Implausible intervals are rejected before computing HR, RMSSD, SDNN, and LF and HF power. The device and the CAP model use exactly the same code.
+
+## Monitor app
+`host/monitor.py` (standard library, numpy and pyserial) serves `host/monitor.html` at http://127.0.0.1:8765. It runs the same chain as the logger and the model.
+
+- **Waveform.** A 6-s sweep on an ECG grid, redrawn every frame: older trace fades and a dot marks the newest sample. For display only, a 0.5–40 Hz band-pass keeps the trace centred and smooth; the CSV and the vitals use the notch-filtered signal. Below it is the RR tachogram for the last 60 s, with rejected beats in red.
+- **Vitals, once a second.** HR is the median of the last 8 beats. RMSSD and SDNN come from the last 60 s.
+- **Signal quality.** GOOD, NOISY (more than 5 % of beats rejected), or LEADS OFF / CLIPPING (samples stuck at 0 or 1023), plus the measured sample rate.
+- **Screening recording.** Enter a name, age and duration (10 min recommended), then press Start. The app writes `data/ecg_…_<person>.csv` and rates it with the CAP-trained awake + age model, exactly like `make predict`. The rating goes to `data/ratings.csv`.
+- **History.** Each person's scores over time on the LOW/WATCH/HIGH bands, the trend, and an alert for HIGH twice in a row.
+- **Alarms and sound.** Three switches in the header: *Beep* (one beep per heartbeat, off by default), *Tones* and *Voice*. Alarms show in a coloured bar and sound with tone patterns by priority (5 pulses for NO DEVICE, 3 for LEADS OFF and heart rate outside 40–120 bpm, 2 for a noisy signal), then a short spoken message such as "Leads off."; they repeat until fixed or until *Silence 2 min* is pressed. The app also says a few words when the device connects, when a recording starts, at halfway and one minute left, when it finishes, and the rating ("Rating low."). Speech uses only the computer's built-in voices. Browsers allow sound only after the page has been clicked once.
+- **Source menu.** Any USB or Bluetooth serial port that is present, or Mock. Switching is blocked during a recording.
+- **Serial monitor.** A panel at the bottom (press *Show*) lists the raw lines as received, with timestamps, like the Arduino Serial Monitor. Lines that are not numbers (boot text, Bluetooth setup) are shown in amber.
+- **Mock mode** shows a permanent "synthetic signal" banner. If the board is missing or Bluetooth is out of range, the app shows NO DEVICE and retries every 2 s.
+
+![A finished rating (LOW, 0.08) and the rating history of a synthetic person whose score rises from LOW to WATCH to HIGH](docs/img/rating.png)
+<sub>A rating in the app, mock mode. Left: a 10-minute recording rated LOW (0.08). Right: the history of the synthetic person T1, whose heart-rate pattern was moved from the clinic pattern to the RBD pattern over three months. All inputs are synthetic: this shows how tracking works, not a finding.</sub>
+
+## Results
+The full method is in [`docs/white_paper.html`](docs/white_paper.html) (download and open it in a browser) and the complete report in [`docs/report.pdf`](docs/report.pdf). The numbers come from [`docs/results.json`](docs/results.json) (`make model`).
+
+**The trap: age.** CAP's healthy controls are 23–42 years old and its RBD patients 58–82. In that comparison (experiment A), age alone separates the groups perfectly (AUC 1.0), so it says nothing about the heart. The primary test is therefore **experiment B: 22 RBD patients vs 21 sleep-clinic patients aged 50+**, and every model must beat an age-only model.
+
+**Method.** Each ECG is brought down to about 100 Hz (CAP recordings use different rates), HRV is measured separately in each sleep stage, and models are evaluated leave-one-subject-out, with a bootstrap 95 % confidence interval and a permutation p-value.
+
+| Experiment B model | AUC (95 % CI) | Gain over age only (95 % CI) |
+|---|---|---|
+| Age only (baseline) | 0.76 (0.60–0.91) | — |
+| Awake ECG + age | 0.87 (0.75–0.96) | +0.11 (−0.004 to +0.23): borderline |
+| Night ECG + age | 0.92 (0.83–0.99) | +0.16 (+0.03 to +0.31) |
+
+<p align="center"><img src="docs/img/roc.png" width="420" alt="ROC curves for experiment B: age only AUC 0.76, awake ECG plus age 0.87, night ECG plus age 0.92"></p>
+
+What this means:
+- Heart-rate variability measured **over a night of sleep** adds real information beyond age.
+- The **awake** model, which is what a 10-minute recording with this device can use, is only borderline better than age alone.
+- 43 people is a small sample, and the device itself has not yet been compared with a reference ECG. These are results on CAP recordings, not on this device.
+
+## Ratings: tracking possible early Parkinson's
+Parkinson's disease often starts years before the tremor, and RBD (acting out dreams) is its strongest early sign. RBD also shows in heart-rate variability. The project turns one awake ECG recording into a rating for that heart-rate pattern:
+
+1. **Record** 10 minutes lying down, awake and still, with the laptop on battery (in the app, or `make log ARGS="--seconds 600"`).
+2. **Measure** the beats, then HR, RMSSD, SDNN, LF and HF power (`hrv.py`, the same code used on CAP).
+3. **Score** with the awake + age model trained on CAP: RBD patients vs sleep-clinic patients aged 50+. The output is an RBD-like score from 0 to 1.
+4. **Rate** the score as LOW, WATCH or HIGH. Every rating is added to `data/ratings.csv` under the person's name.
+5. **Track** by recording the same person again, for example monthly. `make ratings` and the app's history show the trend and flag two HIGH ratings in a row.
+6. **Act.** A rating that stays HIGH is a reason to ask about dream enactment and see a doctor. Only a sleep study (video-polysomnography) confirms RBD. The device never diagnoses anything.
+
+**What each rating means.** The cut-offs were checked on real CAP patients (experiment B, leave-one-out):
+
+| Rating | Score | CAP patients in this band who had RBD | What to do |
+|---|---|---|---|
+| LOW | < 0.30 | 2 of 14 | nothing |
+| WATCH | 0.30–0.70 | 7 of 14 | record again on another day |
+| HIGH | ≥ 0.70 | 13 of 15 | if it stays HIGH: ask about dream enactment, see a doctor |
+
+![Leave-one-out scores of the 43 experiment-B subjects on the LOW, WATCH and HIGH bands](docs/img/scores.png)
+
+About half of the CAP patients had RBD, while in the general population about 1 % do. So HIGH means "looks like the RBD patients", not "87 % chance of disease". The cut-offs were counted on the same 43 people, so these counts are optimistic.
+
+**Example ratings (`make samples`, synthetic ECG only, not findings).** Each synthetic person gets the real CAP median HRV of one group, goes through the full device chain (ADC counts + 50 Hz hum → notch → beats → HRV), and is scored by the CAP-trained model:
+
+| Person | Month | Age | HRV like | Measured HR / RMSSD | Score | Rating | Shows |
+|---|---|---|---|---|---|---|---|
+| S1 | 2026-11 | 31 | healthy | 69 bpm / 44 ms | 0.01 | LOW | young adult (age outside the training range) |
+| S2 | 2026-11 | 59 | sleep clinic | 76 bpm / 18 ms | 0.11 | LOW | typical sleep-clinic patient |
+| S3 | 2026-11 | 72 | RBD | 67 bpm / 15 ms | 0.74 | HIGH | typical RBD patient |
+| S4 | 2026-11 | 72 | sleep clinic | 76 bpm / 17 ms | 0.16 | LOW | same as S2 but 13 years older: age alone moves it little |
+| S5 | 2026-11 | 59 | RBD | 67 bpm / 15 ms | 0.67 | WATCH | same age as S2 with RBD-like HRV: HRV moves it a lot |
+| T1 | 2026-09 | 66 | sleep clinic | 76 bpm / 17 ms | 0.14 | LOW | one person tracked over 3 months… |
+| T1 | 2026-10 | 66 | halfway | 71 bpm / 16 ms | 0.38 | WATCH | |
+| T1 | 2026-11 | 66 | RBD | 67 bpm / 16 ms | 0.71 | HIGH | …trend: rising (+0.57) |
+
+What the samples show: the chain measures the HRV it was given (the set and measured values match), and the score responds to the heart-rate pattern far more than to age. They say nothing about real people. Tracking over months is also untested, because no repeat recordings exist yet, and HRV changes from day to day.
+
+## Safety
+- **Run the laptop on battery, with the charger unplugged, whenever electrodes are on a person.** The AD8232 is not isolated. This is for safety, and it also removes most of the 50 Hz hum. Over Bluetooth, power the board from a USB power bank.
+- Readings stuck at 1023 or 0, or a 50 Hz wave filling the whole range, mean a lead is loose or floating, RA and RL are too close together, or the charger is plugged in.
+- A good recording shows sharp R peaks about every 0.8 s, sitting around 500 counts.
+
+## Repository layout
+| Path | Role |
+|---|---|
+| `firmware/parkinson_band/parkinson_band.ino` | Samples A0 at 250 Hz and prints one number per line, to USB and to an optional Bluetooth module |
+| `host/monitor.py` + `host/monitor.html` | Monitor app in the browser: live ECG sweep, vitals, alarms and voice prompts, source menu, serial monitor, recording → rating, history |
+| `host/ecg_logger.py` | Reads the serial stream (or `--mock`), applies a 50 Hz notch, plots live, writes CSV |
+| `host/hrv.py` | R-peak detection with sub-sample interpolation, HRV features; shared by the device and the model |
+| `host/cap.py` | Streams CAP Sleep recordings from PhysioNet and caches beats, sleep stages and chin EMG |
+| `host/rbd_model.py` | ECG model for RBD: fetch, train (or `--mock`), score device recordings, ratings |
+| `host/ecg_sim.py` | Synthetic ECG for mock mode and tests (never used as results) |
+| `host/test_pipeline.py` | 10 hardware-free tests |
+| `Makefile` | Every terminal command |
+| `data/` | Your recordings, ratings and the CAP cache (created locally, not in the repository) |
+| `docs/report.pdf` | The full project report (7 pages) |
+| `docs/white_paper.html` | The RBD model: method, testing flow, results, comparison |
+| `docs/results.json` | Output of `make model` |
+| `docs/evidence_report.md`, `docs/evidence_map.html` | Literature review of what an ECG can show about early Parkinson's, and a visual map of its 68 sources |
+| `docs/research_notes/` | The cited notes behind the report |
+| `docs/img/` | Images used in this README |
+
+## Next steps
+1. Add a sample counter to each serial line so the logger can detect dropped samples.
+2. Compare the device against a reference recorded at the same time (Polar H10), using Bland–Altman analysis.
+3. Build the chin-EMG REM-atonia feature and add the ECG + EMG model. Chin EMG is already cached by `make cap`; `emg_features()` in `rbd_model.py` is where it plugs in.
+4. Test the Bluetooth path with an HC-05/HC-06 module.
+
+## References
+- Terzano MG, et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. *Sleep Medicine* 2001; 2(6): 537–553.
+- Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. *Circulation* 2000; 101(23): e215–e220. CAP Sleep Database: https://physionet.org/content/capslpdb/
+- The full reference list is in [`docs/report.pdf`](docs/report.pdf) and [`docs/evidence_report.md`](docs/evidence_report.md).
+
+## License
+[MIT](LICENSE) © 2026 Saleh Waleed and Othman Mahmood. The CAP Sleep Database is not included; `make cap` downloads it from PhysioNet under its own license.

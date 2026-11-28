@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+
+# Recordings, ratings and the CAP Sleep cache stay on this computer (personal health data, third-party dataset).
+data/*
+!data/.gitkeep
