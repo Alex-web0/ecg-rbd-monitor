@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECG Lab Report: Ewing Heart-Rate Tests and Heartbeat ID</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font: 14.5px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 18px 48px; }
+  h1 { font: 700 27px/1.2 Helvetica, Arial, sans-serif; margin: 0 0 4px; }
+  .sub { color: #444; margin: 0 0 6px; font-style: italic; }
+  .authors { margin: 0 0 22px; font: 13px Helvetica, Arial, sans-serif; color: #333; }
+  h2 { font: 700 18px/1.3 Helvetica, Arial, sans-serif; margin: 30px 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid #000; break-after: avoid; }
+  h2 span { display: inline-block; min-width: 26px; }
+  h3 { font: 700 14.5px Helvetica, Arial, sans-serif; margin: 16px 0 4px; break-after: avoid; }
+  p { margin: 0 0 9px; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 13px; break-inside: avoid; }
+  th, td { border: 1px solid #000; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e9e9e9; font: 700 12px Helvetica, Arial, sans-serif; }
+  .note { border-left: 3px solid #000; padding: 6px 12px; background: #f3f3f3; font-size: 13px; margin: 10px 0; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid #ddd; }
+  figure.small img { max-width: 62%; }
+  figure.mid img { max-width: 80%; }
+  .pair { display: flex; gap: 12px; align-items: flex-start; }
+  .pair figure { flex: 1; margin-top: 0; }
+  figcaption { font: 12px/1.45 Helvetica, Arial, sans-serif; color: #333; margin-top: 5px; }
+  figcaption b { color: #000; }
+  .src { color: #666; }
+  code { font: 12px Menlo, Consolas, monospace; }
+  .scale { display: flex; gap: 3px; margin: 8px 0 4px; font: 600 12px/1.25 Helvetica, Arial, sans-serif; color: #fff; break-inside: avoid; }
+  .scale div { flex: 1; padding: 8px 9px; border-radius: 6px; }
+  .scale small { display: block; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .scale .na { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.25) 6px 12px); }
+  .flow { display: block; width: 100%; max-width: 520px; height: auto; margin: 12px auto 0; }
+  .flow text { font: 12.5px Helvetica, Arial, sans-serif; fill: #000; }
+  .flow .small { font-size: 11px; }
+  .flow rect, .flow polygon { fill: #fff; stroke: #000; stroke-width: 1.4; }
+  .flow .end { fill: #e6e6e6; }
+  .flow line, .flow path { stroke: #000; stroke-width: 1.4; fill: none; }
+  .refs { font-size: 12.5px; }
+  .refs li { margin-bottom: 4px; }
+  .cover { position: relative; height: 262mm; display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; font-family: Helvetica, Arial, sans-serif; }
+  .cover .logo { position: absolute; top: 0; width: 44mm; }
+  .cover .logo.l { left: 0; } .cover .logo.r { right: 0; }
+  .cover h1 { margin-top: 82mm; font: 700 34px/1.15 Helvetica, Arial, sans-serif; }
+  .cover .csub { font: 400 17px/1.4 Helvetica, Arial, sans-serif; color: #333; margin: 6px 0 18px; }
+  .cover .inst { font: 400 15.5px/1.55 Helvetica, Arial, sans-serif; }
+  .cover .who { font: 400 23px/1.5 "Avenir Next Condensed", "Arial Narrow", Helvetica, sans-serif; margin-top: 16mm; }
+  .cover .who b { display: block; font-family: Georgia, serif; font-size: 22px; }
+  .cover .who + .who { margin-top: 9mm; }
+  .cover .date { margin-top: auto; font-size: 14px; color: #444; }
+  @media print { main { padding: 0; max-width: none; } body { font-size: 12.5px; } h2 { break-before: auto; } }
+  @page { size: A4; margin: 16mm 15mm; }
+</style>
+</head>
+<body>
+<main>
+<section class="cover">
+  <img class="logo l" src="img/logo_engineering.png" alt="College of Engineering, University of Mosul">
+  <img class="logo r" src="img/logo_uom.png" alt="University of Mosul">
+  <h1>ECG Lab Report</h1>
+  <div class="csub">Ewing heart-rate tests for heart-nerve damage and heartbeat identification<br>with a low-cost AD8232 + ESP8266 ECG and a browser monitor app</div>
+  <div class="inst">University Of Mosul<br>College Of Engineering<br>Department Of Computer Engineering</div>
+  <div class="who"><b>Done By:</b>Saleh Waleed Saleh<br>Othman Mahmood</div>
+  <div class="who"><b>Supervised By:</b>Dr. Basman Mahmood<br>Real-Time Systems Lab</div>
+  <div class="date">December 2026</div>
+</section>
+<div class="note">“Real recording” means this device on a real person; no simulated data is shown as a result. The two people measured are the authors, shown by their names in the app: <b>salih</b> = Saleh Waleed Saleh, <b>OTHMAN</b> = Othman Mahmood. Figures marked “Source” come from Wikimedia Commons (licences under Sources). This is a student research prototype, not a medical device, and its results are not a diagnosis.</div>
+
+<h2><span>1</span>How the ECG works</h2>
+<p>An <b>ECG</b> (electrocardiogram) is a recording of the tiny electrical signal the heart makes each time it beats.</p>
+<h3>Where the electricity comes from</h3>
+<ul>
+  <li><b>Charged cells.</b> Every heart-muscle cell pumps charged salt particles (sodium, potassium, calcium) across its wall, so at rest its inside sits about 90 millivolts below its outside, like a tiny charged battery.</li>
+  <li><b>Firing.</b> When a cell is triggered, sodium and calcium rush in and the voltage flips; this is what makes the cell squeeze. Potassium then flows out and the cell returns to rest, ready for the next beat.</li>
+  <li><b>A travelling wave.</b> Each firing cell triggers its neighbours, so a wave of flipping voltage sweeps across the heart. Millions of cells doing this together create an electric field around the heart.</li>
+  <li><b>To the skin.</b> Body fluids are salty and carry electricity, so this field reaches the skin, where it is about 1 millivolt (a thousandth of a volt). Two electrodes on the skin measure the voltage between them over time: that is the ECG.</li>
+</ul>
+<h3>The order of a beat</h3>
+<ul>
+  <li>Each beat starts in the heart's natural pacemaker, a small patch of cells in the upper right chamber. The signal spreads over the two upper chambers (the <b>atria</b>, which fill the heart), waits about 0.1 s at a relay point so they can finish emptying, then runs down special fast-conducting fibres into the two lower chambers (the <b>ventricles</b>, which pump blood to the body).</li>
+  <li>So every beat draws three waves (Figure 2): <b>P</b> = the atria fire, <b>QRS</b> = the ventricles fire (the tall spike; its top is the <b>R peak</b>), <b>T</b> = the ventricles reset.</li>
+  <li>The time from one R peak to the next is the <b>beat interval</b>; heart rate in beats per minute (<b>bpm</b>) = 60 ÷ interval in seconds.</li>
+  <li>Two sets of nerves steer the rate: one slows the heart within a single beat (the <b>vagus nerve</b>, the “brake”), the other speeds it up over a few seconds (the “accelerator”). The heart-nerve tests in this report measure how well these nerves move the rate; heartbeat ID uses the <i>shape</i> of the P–QRS–T waves.</li>
+</ul>
+<div class="pair">
+  <figure><img src="img/web_conduction.png" alt="Conduction system of the heart"><figcaption><b>Figure 1.</b> The heart's wiring: pacemaker (sinoatrial node) → upper chambers → relay point (atrioventricular node) → fast fibres into the lower chambers. <span class="src">Source: Madhero88, CC BY 3.0.</span></figcaption></figure>
+  <figure><img src="img/web_ecg_waves.png" alt="Labelled ECG waves"><figcaption><b>Figure 2.</b> One beat: the P, QRS and T waves. <span class="src">Source: A. Atkielski, public domain.</span></figcaption></figure>
+</div>
+<figure><img src="img/real_ecg.png" alt="Real ECG strip"><figcaption><b>Figure 3. Real recording.</b> 4 s of our ECG (salih, 30 Nov 2026), after filtering out mains hum and slow drift. P, QRS and T are visible on every beat; beat interval 692 ms = 87 bpm.</figcaption></figure>
+
+<h2><span>2</span>How we record it</h2>
+<p>Electrodes go on the right arm, the left arm and the right leg (a reference that cancels noise). The device measures left arm minus right arm, a standard view of the heart called <b>lead I</b>. Wrists and the right ankle give the same view with less movement noise. Chest positions give a similar but <i>not identical</i> picture, so a person must always be recorded with the same placement (this matters for heartbeat ID, section 5). One view is enough here: the tests only need the time of each beat.</p>
+<figure class="mid"><img src="img/web_limb_leads.png" alt="Limb leads"><figcaption><b>Figure 4.</b> The six standard views from limb electrodes; we record the first (lead I, left arm minus right arm). <span class="src">Source: Npatchett, CC BY-SA 4.0.</span></figcaption></figure>
+<table>
+  <tr><th>Part</th><th>What it does</th><th>Value</th></tr>
+  <tr><td>AD8232 amplifier board</td><td>Makes the 1 mV heart signal about 1,100 times bigger, removes the steady voltage of the skin contact, and cancels noise picked up by the body</td><td>passes 0.5–40 Hz</td></tr>
+  <tr><td>ESP8266 board (small microcontroller)</td><td>Measures the amplified voltage 250 times a second as a number from 0 to 1023 and sends one number per line; its Wi-Fi is off because it adds noise</td><td>250 samples/s</td></tr>
+  <tr><td>Link to the laptop</td><td>USB cable, or a Bluetooth module (classic, or low-energy read directly by the browser)</td><td>115,200 bit/s</td></tr>
+  <tr><td>Monitor app (laptop)</td><td>Removes mains hum, finds every beat, shows the live trace, runs the guided tests, saves every recording</td><td>Python + browser</td></tr>
+</table>
+<p><b>Is 250 samples a second enough?</b> It gives one sample every 4 ms, the minimum international guidelines recommend for timing heartbeats (Task Force 1996). Each beat is timed to within about ±2 ms, which changes the standing-test result by only about ±0.005, far smaller than the gap between “normal” and “abnormal”. <b>Why remove 50 Hz?</b> Iraqi mains electricity runs at 50 Hz and its hum leaks into the wires.</p>
+<p><b>Safety:</b> the laptop runs on battery with its charger unplugged whenever electrodes are on a person, because the amplifier board has no electrical isolation from the mains. This also removes most mains hum.</p>
+<p><b>Accuracy:</b> the device has not yet been compared with a hospital ECG. The next step is to record both at the same time on the same person and compare every beat interval and test result.</p>
+<figure><img src="img/shot_live.jpg" alt="Monitor app, live view"><figcaption><b>Figure 5. Real recording, screenshot.</b> The live view: ECG trace, beat-interval trend, heart rate, two measures of how much the beat spacing varies (RMSSD, SDNN), and signal quality, over USB, 2 Dec 2026.</figcaption></figure>
+
+<h2><span>3</span>Why the Ewing tests</h2>
+<h3>Why an ECG can show nerve damage</h3>
+<ul>
+  <li><b>The pacemaker is nerve-controlled.</b> Left alone, the heart's pacemaker fires at about 100 bpm. The vagus nerve (the brake) slows it; the accelerator nerves speed it up. Your heart rate at any moment is the balance of the two.</li>
+  <li><b>The ECG times every beat.</b> We do not see the nerves themselves, only what they do: the length of every beat interval, to the millisecond.</li>
+  <li><b>Healthy nerves move the rate fast.</b> Breathing in briefly lifts the brake (rate up), breathing out puts it back (rate down). On standing up, the brake lifts (rate peaks near the 15th beat), then pressure sensors in the neck notice the blood pressure has recovered and slow the heart again (near the 30th beat).</li>
+  <li><b>Damaged nerves cannot.</b> When these nerves are damaged, the heart rate becomes almost fixed: the swing with breathing and the jump after standing shrink. That smaller swing is what the tests measure.</li>
+  <li><b>Why it shows early.</b> The vagus is the longest of these nerves. Diabetes, Parkinson's disease and ageing damage nerves longest-first, so it is affected early, often before the person notices anything.</li>
+</ul>
+<h3>The tests</h3>
+<p>The Ewing tests (Ewing &amp; Clarke 1982; Ewing et al. 1985) are the standard bedside check of the heart's nerves. Three of them need only an ECG; two more need a blood-pressure cuff. We run two of the three ECG tests. The third (Valsalva) needs a pressure gauge to blow into and strains the chest, so it is left out; without a cuff, the blood-pressure tests are left out too.</p>
+<figure class="small"><img src="img/web_ans.jpg" alt="The automatic nervous system"><figcaption><b>Figure 6.</b> The automatic nerves: the brake side (left) slows the heart, the accelerator side (right) speeds it up. <span class="src">Source: Geo-Science-International, CC0.</span></figcaption></figure>
+<ul>
+  <li><b>Most reliable part:</b> the heart-rate tests give the most repeatable results of the set (Ewing 1985) and need no cuff.</li>
+  <li><b>Clear limits:</b> each test gives one number with published normal limits, checkable on healthy volunteers.</li>
+  <li><b>Tests the device:</b> normal values are only reached if every beat is timed accurately.</li>
+  <li><b>Safe and quick:</b> 1½–2 minutes, no needles.</li>
+</ul>
+<table>
+  <tr><th>Test</th><th>Person does</th><th>Healthy nerves should</th><th>Number measured</th></tr>
+  <tr><td>Deep breathing, 1 min 40 s</td><td>6 slow breaths, 5 s in / 5 s out, following an on-screen guide</td><td>Raise the rate on each breath in, lower it on each breath out</td><td>Average rise-and-fall of heart rate per breath, bpm</td></tr>
+  <tr><td>Lying to standing, 2 min</td><td>Lie still 60 s, stand up, stand still 60 s</td><td>Speed up to a peak near beat 15, slow down near beat 30</td><td>“30:15 ratio” = longest beat interval near beat 30 ÷ shortest near beat 15</td></tr>
+  <tr><td>Stress (extra), 6 min</td><td>Rest 2 min, mental sums 2 min, rest 2 min</td><td>Speed up during the sums</td><td>Heart rate during sums − at rest, bpm (not a nerve test)</td></tr>
+</table>
+<figure><img src="img/real_tests.png" alt="Real heart-rate curves"><figcaption><b>Figure 7. Real recordings (salih).</b> Deep breathing: the rate rises in each blue “breathe in” band, 28.2 bpm swing (normal is 15 or more). Standing: the rate jumps after standing (red), ratio 1.30 (normal is 1.04 or more). The dips after standing are movement noise; the app threw those beats out (10 %, the most allowed).</figcaption></figure>
+
+<h2><span>4</span>Criteria for nerve damage</h2>
+<table>
+  <tr><th>Test</th><th style="background:#cfe9dc">Normal</th><th style="background:#f6e3c3">Borderline</th><th style="background:#f6d0d2">Abnormal</th></tr>
+  <tr><td>Deep breathing</td><td>15 bpm or more</td><td>between 10 and 15</td><td>10 bpm or less</td></tr>
+  <tr><td>Lying to standing (30:15 ratio)</td><td>1.04 or more</td><td>between 1.00 and 1.04</td><td>1.00 or less</td></tr>
+  <tr><td>Stress (not a nerve test)</td><td>5 bpm or more (clear reaction)</td><td>between 2 and 5 (weak)</td><td>2 bpm or less (none)</td></tr>
+</table>
+<ul>
+  <li><b>Same limits for every age.</b> These are Ewing's adult limits. Healthy values fall with age, so a healthy older person can come out “borderline”. The age is saved with each result so age-based limits can be added later.</li>
+  <li><b>Bad recordings are not graded:</b> fewer than 12 beats, or more than 10 % of beats thrown out as noise.</li>
+  <li><b>One test can mislead.</b> Coffee, smoking, a meal, exercise, nerves, poor sleep and some heart medicines change the heart rate. Rest 5 minutes first, no coffee for 2 hours, and repeat any abnormal test.</li>
+  <li>The stress limits are this project's own rule, not a medical standard.</li>
+</ul>
+<p><b>The person's overall class</b> (Ewing's grading, heart-rate part) is shown under every result with the person marked. Ewing defined it using three heart-rate tests; we have two, so “both abnormal” stands in for his “two or more abnormal” and the class is an approximation.</p>
+<div class="scale">
+  <div style="background:#11875d">Normal<small>both tests normal (one borderline allowed)</small></div>
+  <div style="background:#c27400">Early damage<small>one abnormal, or both borderline</small></div>
+  <div style="background:#d23f45">Definite damage<small>both abnormal</small></div>
+  <div style="background:#7d1d22" class="na">Severe<small>+ blood-pressure drop on standing (needs a cuff)</small></div>
+</div>
+<ul>
+  <li><b>Normal:</b> the nerves speed up and slow down the heart as they should.</li>
+  <li><b>Early damage:</b> the first sign of nerve damage to the heart. The person usually feels nothing. Common in diabetes and early Parkinson's. Next step: repeat the tests, check blood-sugar control, follow up yearly.</li>
+  <li><b>Definite damage:</b> the heart no longer adjusts to breathing and posture. It can mean a fast, fixed resting heart rate, getting tired quickly on exercise, dizziness on standing, and heart attacks without chest pain (the pain nerves are damaged too). In diabetes it predicts a shorter life and needs a doctor.</li>
+  <li><b>Severe:</b> definite damage plus a fall in blood pressure on standing (the top number drops by 20 mmHg or more within 3 minutes; Ewing used 30), which causes dizziness or fainting. This needs a blood-pressure cuff, so this device cannot show it.</li>
+</ul>
+<p>Any “early” or “definite” result is a reason to see a doctor, not a diagnosis.</p>
+<figure><img src="img/shot_result.jpg" alt="Result card"><figcaption><b>Figure 8. Real recording, screenshot.</b> A saved deep-breathing result: grade, what it means, the heart-rate curve rebuilt from the recording, a plain explanation, and the two coloured scales (this test, and the person's overall class).</figcaption></figure>
+
+<h2><span>5</span>How we match heartbeat IDs</h2>
+<h3>Why an ECG can tell people apart: yes, it is the wave shape</h3>
+<p>We recognise people by the <b>shape of the P–QRS–T wave</b>, not by heart rate (which changes all the time). The electrodes see the heart's electric field from outside the body, so the shape depends on things that differ between people and change little over months:</p>
+<ul>
+  <li><b>Heart size and muscle thickness:</b> a thicker main pumping chamber gives a taller QRS <i>compared with P and T</i>.</li>
+  <li><b>Position and tilt in the chest:</b> the angle at which the heart sits sets how tall or flat each wave looks from the arms (Figure 9: OTHMAN's T wave is almost flat in this view, salih's is clear).</li>
+  <li><b>The wiring:</b> the exact paths the signal takes set the widths and spacing of the waves inside one beat.</li>
+  <li><b>The body around it:</b> chest shape, fat and tissue between heart and skin change the signal on its way out.</li>
+</ul>
+<p>Like a voice saying the same word, every heart makes the same P–QRS–T sequence, but each one “sounds” different. We remove the overall size of each beat, because that changes with how well the electrodes stick; the proportions between P, QRS and T stay, and those carry the person. The shape stays the same as long as the electrodes go in the same places; it changes with electrode position, posture, very different heart rates (the T wave moves) and heart disease.</p>
+<h3>The method</h3>
+<ol>
+  <li><b>Cut:</b> take each beat from 0.25 s before to 0.45 s after its R peak (P wave to end of T wave), after filtering out noise.</li>
+  <li><b>Scale:</b> bring every beat to the same size, so only the shape counts.</li>
+  <li><b>Enrol:</b> on the person's first clean test, drop beats that look unlike the rest and average the others into their <b>template</b> (their stored average beat). At least 30 beats are needed.</li>
+  <li><b>Match:</b> compare each new beat with every template. The <b>match score</b> runs from 1 (identical shape) down to 0 (unrelated); the person's score is the middle value (median) over the beats. A name is given at 0.90 or more, otherwise “unknown”. We set 0.90 between salih's lowest scores against his own template (about 0.89–0.90 at worst) and OTHMAN's 0.76 against it; it must be checked again with more people.</li>
+  <li><b>Update:</b> when a graded test matches (0.85 or more), 30 % of the new shape is blended into the template, so it follows slow changes.</li>
+  <li><b>Live:</b> every 5 s the app checks the last 20 s of beats and fills in the name after two equal answers. <i>Clear · detect again</i> takes the person off the screen (nothing is deleted) and starts detecting again.</li>
+</ol>
+<figure><img src="img/id_shapes.png" alt="Beat shapes of two people"><figcaption><b>Figure 9. Real recordings.</b> 462 of salih's beats laid over his template: match 0.96. OTHMAN's beats (taller, narrower QRS, almost no T wave): 0.76 against salih's template, so “unknown”.</figcaption></figure>
+
+<h2><span>6</span>The ID factor of each person</h2>
+<p>A person's <b>ID factor</b> is how well their own beats match their template, compared with how well other people's beats match it. Every test's score is saved.</p>
+<table>
+  <tr><th>Person</th><th>Template</th><th>Self-consistency</th><th>Own match per test</th><th>Against salih</th><th>Result</th></tr>
+  <tr><td>salih</td><td>made 30 Nov 2026, updated by each matching test: 473 beats</td><td>0.969</td><td>0.954 (stress), 0.978 and 0.974 (breathing), 0.909 (standing)</td><td>—</td><td>3 of 4 recognised; 0.954 was “unknown” under our first limit of 0.97, which is why it was lowered to 0.90</td></tr>
+  <tr><td>OTHMAN</td><td>not made: his only test was too noisy (25 % of beats thrown out)</td><td>—</td><td>—</td><td>0.76</td><td>“unknown”: correct</td></tr>
+</table>
+<figure class="mid"><img src="img/shot_iddlg.jpg" alt="Heartbeat ID dialog"><figcaption><b>Figure 10. Real recording, screenshot.</b> The ID window: template (solid) vs the live average beat (dashed), live match 0.95 on the gauge (0.90 needed), and the template's facts.</figcaption></figure>
+<p>salih scores 0.91–0.98, OTHMAN 0.76, with the 0.90 line between them. Two people show the method works but cannot give an accuracy figure, and salih's scores come partly from recordings that built his template. A real accuracy figure needs more people recorded over several days. ID only picks the closest known person to label results; it is not a security check and was not tested against someone trying to fool it.</p>
+
+<h2><span>7</span>Why identification takes time</h2>
+<p>A single beat is noisy (breathing moves the heart, muscles add noise), so 5 % of salih's single beats score below 0.85 even though his typical score is 0.96. The middle value of several beats is steady.</p>
+<figure><img src="img/id_time.png" alt="Match score versus beats"><figcaption><b>Figure 11. Real recordings.</b> Match score vs how many beats are used for one decision (shaded: 90 % of decisions fall inside). 1–4 beats: salih sometimes under 0.90. 8 beats: worst cases at 0.89–0.90. About 24 beats (≈ 20 s, what the live check uses): always above 0.90. OTHMAN stays near 0.76.</figcaption></figure>
+<table>
+  <tr><th>Step</th><th>Why</th><th>Time</th></tr>
+  <tr><td>Signal settles</td><td>the amplifier and skin contact need a few seconds to steady</td><td>5–10 s</td></tr>
+  <tr><td>Collect beats</td><td>20 s holds 20–30 beats at 60–90 bpm, so one noisy beat cannot decide</td><td>20 s</td></tr>
+  <tr><td>Confirm</td><td>two checks 5 s apart must agree</td><td>+5 s</td></tr>
+  <tr><td>Enrol a new person</td><td>at least 30 clean beats from a graded test</td><td>one test (1½–6 min)</td></tr>
+</table>
+<p>A known person is recognised about <b>30–35 s</b> after the electrodes go on. A new person is recognised from their second test.</p>
+
+<h2><span>8</span>The platform</h2>
+<figure><img src="img/shot_ids.jpg" alt="Bench and heartbeat ID view"><figcaption><b>Figure 12. Real data, screenshot.</b> Left: the test bench with salih recognised live (“identified · 0.95”), all checks green, last grade per test. Right: the ID view: 3 of 4 correct, template of 473 beats, every identification listed.</figcaption></figure>
+<h3>Test flow</h3>
+<svg class="flow" viewBox="0 0 520 710" role="img" aria-label="Test flow: enter subject, pre-test checks, guided test, record ECG, find beats, quality check, compute and grade, heartbeat ID, save and show">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#000;stroke:none"/></marker></defs>
+  <rect class="end" x="160" y="10" width="200" height="40" rx="20"/><text x="260" y="35" text-anchor="middle">Enter person and age</text>
+  <line x1="260" y1="50" x2="260" y2="78" marker-end="url(#a)"/>
+  <polygon points="260,80 360,122 260,164 160,122"/><text x="260" y="118" text-anchor="middle">Pre-test checks</text><text class="small" x="260" y="134" text-anchor="middle">pass?</text>
+  <text class="small" x="375" y="119">device, name, age</text>
+  <path d="M160 122H70V30H158" marker-end="url(#a)"/><text class="small" x="76" y="116">no: fix</text>
+  <line x1="260" y1="164" x2="260" y2="192" marker-end="url(#a)"/><text class="small" x="268" y="182">yes</text>
+  <rect x="160" y="194" width="200" height="44"/><text x="260" y="213" text-anchor="middle">Guided test</text><text class="small" x="260" y="229" text-anchor="middle">timed phases and prompts</text>
+  <line x1="260" y1="238" x2="260" y2="262" marker-end="url(#a)"/>
+  <rect x="160" y="264" width="200" height="44"/><text x="260" y="283" text-anchor="middle">Record ECG</text><text class="small" x="260" y="299" text-anchor="middle">250 Hz, saved to CSV</text>
+  <line x1="260" y1="308" x2="260" y2="332" marker-end="url(#a)"/>
+  <rect x="160" y="334" width="200" height="44"/><text x="260" y="353" text-anchor="middle">Find beats</text><text class="small" x="260" y="369" text-anchor="middle">remove hum, time every beat</text>
+  <line x1="260" y1="378" x2="260" y2="400" marker-end="url(#a)"/>
+  <polygon points="260,402 360,444 260,486 160,444"/><text x="260" y="440" text-anchor="middle">Quality OK?</text><text class="small" x="260" y="456" text-anchor="middle">≥ 12 beats, ≤ 10 % rejected</text>
+  <path d="M360 444H420V216H362" marker-end="url(#a)"/><text class="small" x="366" y="462">no: not graded,</text><text class="small" x="366" y="476">repeat test</text>
+  <line x1="260" y1="486" x2="260" y2="514" marker-end="url(#a)"/><text class="small" x="268" y="504">yes</text>
+  <rect x="160" y="516" width="200" height="44"/><text x="260" y="535" text-anchor="middle">Compute metric and grade</text><text class="small" x="260" y="551" text-anchor="middle">limits → nerve-damage class</text>
+  <line x1="260" y1="560" x2="260" y2="584" marker-end="url(#a)"/>
+  <rect x="160" y="586" width="200" height="44"/><text x="260" y="605" text-anchor="middle">Heartbeat ID</text><text class="small" x="260" y="621" text-anchor="middle">identify, enrol if new</text>
+  <line x1="260" y1="630" x2="260" y2="654" marker-end="url(#a)"/>
+  <rect class="end" x="160" y="656" width="200" height="44" rx="22"/><text x="260" y="675" text-anchor="middle">Save and show result</text><text class="small" x="260" y="691" text-anchor="middle">results table, next test</text>
+</svg>
+<h2><span>9</span>Cost: hospital equipment vs this device</h2>
+<div class="note" style="border-left-color:#11875d;background:#eef7f2">
+<table style="margin:4px 0 8px">
+  <tr><th>Hospital heart-nerve (Ewing) testing, ECG only, no blood-pressure cuff</th><th>Approx. cost</th></tr>
+  <tr><td>Dedicated test system: ECG unit + PC software for the deep-breathing and standing tests (e.g. Hokanson ANS2000, LD Technology TM-Flow)</td><td>≈ US$3,000–8,000 (≈ 4–10.5 million IQD); sold by quote, TM-Flow is also rented at ≈ US$685/month</td></tr>
+  <tr><td>One heart-nerve test session in a clinic</td><td>≈ US$60–120 per patient</td></tr>
+</table>
+<table style="margin:4px 0 8px">
+  <tr><th>This device</th><th>Cost (IQD)</th></tr>
+  <tr><td>AD8232 amplifier</td><td>8,000</td></tr>
+  <tr><td>NodeMCU ESP8266 board</td><td>6,000</td></tr>
+  <tr><td>Wires and electrode prongs</td><td>1,000</td></tr>
+  <tr><td>Breadboard</td><td>2,000</td></tr>
+  <tr><td>Reusable electrode stickers</td><td>5,000</td></tr>
+  <tr><td>Micro-USB cable</td><td>2,000</td></tr>
+  <tr><th>Total (USB, laptop on battery)</th><th>24,000 IQD (≈ US$18)</th></tr>
+  <tr><td>Optional Bluetooth module (HC-05 or HM-10)</td><td>7,000</td></tr>
+  <tr><th>Total with Bluetooth</th><th>31,000 IQD (≈ US$24)</th></tr>
+</table>
+<b>The software does the expensive part:</b> beat timing, quality checks, guided tests, grading, the nerve-damage class and heartbeat ID run on a laptop we already own, so a 24,000–31,000 IQD sensor runs the same two heart-rate tests as a hospital system (not yet validated against one) at under 1 % of its cost, and every further test is free.
+<div style="font-size:11.5px;color:#555;margin-top:4px">Hospital figures are typical ranges: these systems are sold by quote, so check against a local supplier. Systems that add a continuous blood-pressure cuff cost far more and are not compared here. ESP8266, cable and Bluetooth prices are typical local prices; the other parts are what we paid. US$1 ≈ 1,310 IQD.</div>
+</div>
+<h2>Sources</h2>
+<ol class="refs">
+  <li>Ewing DJ, Clarke BF. Diagnosis and management of diabetic autonomic neuropathy. <i>BMJ</i> 1982;285:916–918.</li>
+  <li>Ewing DJ, Martyn CN, Young RJ, Clarke BF. The value of cardiovascular autonomic function tests: 10 years experience in diabetes. <i>Diabetes Care</i> 1985;8:491–498.</li>
+  <li>Spallone V, et al. Cardiovascular autonomic neuropathy in diabetes. <i>Diabetes Metab Res Rev</i> 2011;27:639–653.</li>
+  <li>Biel L, et al. ECG analysis: a new approach in human identification. <i>IEEE Trans Instrum Meas</i> 2001;50:808–812.</li>
+  <li>Figures 1, 2, 4, 6 (Wikimedia Commons): “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0.</li>
+  <li>Analog Devices. AD8232 data sheet.</li>
+  <li>Task Force of the ESC and NASPE. Heart rate variability: standards of measurement. <i>Circulation</i> 1996;93:1043–1065.</li>
+  <li>Freeman R, et al. Consensus statement on the definition of orthostatic hypotension. <i>Clin Auton Res</i> 2011;21:69–72.</li>
+</ol>
+</main>
+</body>
+</html>

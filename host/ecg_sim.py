@@ -22,13 +22,14 @@ def rr_series(n, mean_rr=0.9, rmssd=0.040, resp_hz=0.25, seed=None, lf=0.0, sdnn
     return mean_rr + y
 
 
-def ecg_from_rr(rr, fs, noise=0.02, hum=0.0, wander=0.1, start=1.0, seed=None):
-    """ECG in mV sampled at fs. Returns (signal, true R-peak times in s); peaks sit between samples."""
+def ecg_from_rr(rr, fs, noise=0.02, hum=0.0, wander=0.1, start=1.0, seed=None, waves=WAVES):
+    """ECG in mV sampled at fs. Returns (signal, true R-peak times in s); peaks sit between samples.
+    waves: the beat shape (default WAVES); other shapes stand in for other people in the heartbeat-ID tests."""
     rng = np.random.default_rng(seed)
     beats = start + np.concatenate([[0.0], np.cumsum(rr[:-1])])
     n = int((beats[-1] + 1.5) * fs)
     y = np.zeros(n)
-    for off, width, amp in WAVES:
+    for off, width, amp in waves:
         centre = (beats + off) * fs
         half = int(4 * width * fs) + 1
         k = np.floor(centre).astype(int)[:, None] + np.arange(-half, half + 1)

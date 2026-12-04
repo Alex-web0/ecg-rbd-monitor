@@ -16,6 +16,7 @@ University of Mosul, College of Engineering, Department of Computer Engineering 
 - [Hardware](#hardware)
 - [How it works](#how-it-works)
 - [Monitor app](#monitor-app)
+- [Lab tests](#lab-tests)
 - [Results](#results)
 - [Ratings: tracking possible early Parkinson's](#ratings-tracking-possible-early-parkinsons)
 - [Safety](#safety)
@@ -25,6 +26,7 @@ University of Mosul, College of Engineering, Department of Computer Engineering 
 ## What it does
 - **Records an ECG** at 250 Hz from three electrodes and streams it over USB, and optionally over Bluetooth.
 - **Shows it live** in a browser app styled like a clinical monitor: ECG sweep, heart rate, heart-rate variability (RMSSD, SDNN), signal quality, alarms with tones and short spoken prompts, and a built-in serial monitor.
+- **Runs guided lab tests** that can be checked on healthy people: two heart-rate tests of the Ewing battery (deep breathing, lying to standing), a mental-stress test, and heartbeat ID (every test also recognises who is wired up).
 - **Rates a 10-minute awake recording** as LOW, WATCH or HIGH for an RBD-like heart-rate pattern, and tracks each person's ratings over time.
 - **Tests the idea honestly** on 43 real overnight recordings from the CAP Sleep Database, against an age-only baseline (see [Results](#results)).
 
@@ -38,7 +40,7 @@ make setup        # ESP8266 board support + Python packages (pyserial, numpy, ma
 
 # no hardware needed
 make gui-mock     # the monitor app with a synthetic ECG → http://127.0.0.1:8765
-make test         # 10 hardware-free tests
+make test         # 20 hardware-free tests
 make samples      # synthetic people through the device chain → example ratings
 
 # with the board
@@ -60,7 +62,7 @@ make monitor                                # raw numbers (Arduino CLI serial mo
 
 make gui-mock                               # the monitor app fed by a synthetic ECG
 make mock                                   # live logger fed by a synthetic ECG
-make test                                   # 10 hardware-free tests
+make test                                   # 20 hardware-free tests
 make samples                                # synthetic people through the device chain → ratings
 make ratings                                # table of every rating, with a trend per person
 make predict CSV=data/ecg_….csv AGE=60 PERSON=me   # a recording → score + rating (add ARGS=--mock without CAP)
@@ -70,7 +72,7 @@ make cap                                    # stream 59 CAP Sleep recordings (~3
 make model                                  # leave-one-subject-out evaluation → docs/results.json
 ```
 
-If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command, or `PORT=/dev/cu.ECG-ESP8266` for Bluetooth. Only one program can open a port at a time, so close the Arduino IDE Serial Monitor before using the same port here. If you change `SAMPLE_RATE_HZ` in the `.ino`, pass the same rate with `ARGS="--fs …"`.
+If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command, or `PORT=/dev/cu.ECG-ESP8266` for a classic Bluetooth module (a BLE module connects from the page's Bluetooth button). Only one program can open a port at a time, so close the Arduino IDE Serial Monitor before using the same port here. If you change `SAMPLE_RATE_HZ` in the `.ino`, pass the same rate with `ARGS="--fs …"`.
 
 ## Hardware
 
@@ -80,7 +82,7 @@ If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command
 | Disposable gel electrodes | three per recording |
 | NodeMCU V3 (ESP8266) | LoLin or similar; USB-serial chip CH340 or CP2102 |
 | Micro-USB cable | data, not charge-only |
-| HC-05 or HC-06 Bluetooth module | optional, for wireless streaming |
+| Bluetooth module: HC-05/HC-06 (classic) or HM-10/AT-09/BT05 (BLE) | optional, for wireless streaming; BLE connects straight from the browser |
 | USB power bank | optional, powers the board with no cable to the laptop |
 
 ### Wiring
@@ -96,20 +98,29 @@ The AD8232 is an instrumentation amplifier made for ECG. It measures the small v
 Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Chest placement (Lead II) gives a cleaner signal than the hands.
 
 ### Bluetooth (optional)
-The ESP8266 has Wi-Fi but no Bluetooth, so an HC-05 or HC-06 serial Bluetooth module adds it. The board sends every line to USB and to the module at the same time.
+The ESP8266 has Wi-Fi but no Bluetooth, so a small serial Bluetooth module adds it. The board sends every line to USB and to the module at the same time. Two kinds of module work, with the same wiring and the same firmware:
 
-| HC-05 / HC-06 | NodeMCU | Note |
+| Module | Bluetooth type | How the app reads it |
 |---|---|---|
-| VCC | VIN | 5 V from USB or a power bank; the module has its own regulator |
+| HC-05, HC-06 | Classic (SPP) | Pair it in the computer's settings; it becomes a serial port such as `/dev/cu.ECG-ESP8266`. Pick it in the source menu. |
+| HM-10, AT-09, BT05 (CC41-A, MLT-BT05) | BLE (Bluetooth Low Energy) | No pairing. Press **Bluetooth** in the page's header (Chrome or Edge) and pick the module. |
+
+Browsers can only reach BLE modules (Web Bluetooth), so an HC-05/HC-06 cannot use the Bluetooth button. Neither can a BLE module appear as a serial port on macOS.
+
+| Module pin | NodeMCU | Note |
+|---|---|---|
+| VCC | VIN | 5 V from USB or a power bank; the module boards have their own regulator |
 | GND | G | |
 | RXD | D4 | GPIO2, the ESP8266's second serial output (transmit only) |
 | TXD | — | not needed |
 
-1. **Set the module to 115,200 baud once.** A new module runs at 9,600 baud, too slow for 250 lines/s. At every start the firmware sends the setup commands (name `ECG-ESP8266`, 115,200 baud). An HC-06 takes them by itself. For an HC-05, hold its button while powering the board on (its LED then blinks slowly), wait 3 s, and power-cycle.
-2. **Pair it** in the computer's Bluetooth settings (PIN `1234` or `0000`). It then appears as a serial port such as `/dev/cu.ECG-ESP8266`.
-3. **Use it.** Pick it in the app's source menu, or run `make gui PORT=/dev/cu.ECG-ESP8266`. Everything else works as over USB.
+1. **Set the module to 115,200 baud once.** A new module runs at 9,600 baud, too slow for 250 lines/s. At every start the firmware sends the setup commands (name `ECG-ESP8266`, 115,200 baud) for all four kinds, in an order where each kind ends at 115,200 (the command sets clash, see `setupBluetooth()` in the .ino). HC-06 and HM-10 take them by themselves. For an HC-05, hold its button while powering the board on (its LED then blinks slowly), wait 3 s, and power-cycle. For an AT-09/BT05 clone, power-cycle the board once after the first start.
+2. **Connect.**
+   - Classic: pair it (PIN `1234` or `0000`), then pick it in the source menu or run `make gui PORT=/dev/cu.ECG-ESP8266`.
+   - BLE: run `make gui`, open the page in Chrome or Edge, press **Bluetooth**, choose `ECG-ESP8266` (or the module's own name, e.g. `HMSoft`, `BT05`). The page reads the module's serial characteristic (FFE0/FFE1, or Nordic UART) and passes the lines to the app, whose source becomes *Bluetooth LE*. If the link drops, the page reconnects for about a minute; the NO DEVICE alarm shows meanwhile. Reloading the page drops the link: press Bluetooth again.
+3. Everything else works as over USB.
 
-With Bluetooth, the board can run from a USB power bank with no cable to the laptop, which isolates the person from the laptop completely. You can also read Bluetooth in the app while the Arduino Serial Monitor or Serial Plotter reads the USB cable, because each link can only be opened by one program. Some recent macOS versions handle classic Bluetooth serial modules poorly; if the port does not appear, use USB. The Bluetooth path has not yet been tested with a module.
+With Bluetooth, the board can run from a USB power bank with no cable to the laptop, which isolates the person from the laptop completely. You can also read Bluetooth in the app while the Arduino Serial Monitor or Serial Plotter reads the USB cable, because each link can only be opened by one program. Some recent macOS versions handle classic Bluetooth serial modules poorly; a BLE module avoids that. The Bluetooth paths have not yet been tested with a module (the browser path was tested with synthetic lines only).
 
 ## How it works
 
@@ -160,16 +171,47 @@ R peaks are found with parabolic (sub-sample) interpolation; tests show it recov
 - **Signal quality.** GOOD, NOISY (more than 5 % of beats rejected), or LEADS OFF / CLIPPING (samples stuck at 0 or 1023), plus the measured sample rate.
 - **Screening recording.** Enter a name, age and duration (10 min recommended), then press Start. The app writes `data/ecg_…_<person>.csv` and rates it with the CAP-trained awake + age model, exactly like `make predict`. The rating goes to `data/ratings.csv`.
 - **History.** Each person's scores over time on the LOW/WATCH/HIGH bands, the trend, and an alert for HIGH twice in a row.
-- **Alarms and sound.** Three switches in the header: *Beep* (one beep per heartbeat, off by default), *Tones* and *Voice*. Alarms show in a coloured bar and sound with tone patterns by priority (5 pulses for NO DEVICE, 3 for LEADS OFF and heart rate outside 40–120 bpm, 2 for a noisy signal), then a short spoken message such as "Leads off."; they repeat until fixed or until *Silence 2 min* is pressed. The app also says a few words when the device connects, when a recording starts, at halfway and one minute left, when it finishes, and the rating ("Rating low."). Speech uses only the computer's built-in voices. Browsers allow sound only after the page has been clicked once.
-- **Source menu.** Any USB or Bluetooth serial port that is present, or Mock. Switching is blocked during a recording.
+- **Alarms and sound.** Three switches in the header, all off by default: *Beep* (one beep per heartbeat), *Tones* and *Voice*. Alarms show in a coloured bar and sound with tone patterns by priority (5 pulses for NO DEVICE, 3 for LEADS OFF and heart rate outside 40–120 bpm, 2 for a noisy signal), then a short spoken message such as "Leads off."; they repeat until fixed or until *Silence 2 min* is pressed. The app also says a few words when the device connects, when a recording starts, at halfway and one minute left, when it finishes, and the rating ("Rating low."). Speech uses only the computer's built-in voices. Browsers allow sound only after the page has been clicked once.
+- **Tabs.** *Lab tests* (below) and *RBD screening* (the recording, rating and history above). The waveform, vitals and serial monitor stay on screen in both.
+- **Source menu.** Any USB or Bluetooth serial port that is present, or Mock. Switching is blocked during a recording. If the chosen port disappears (cable unplugged, module unpaired), the app switches to another ECG port it finds: a USB serial adapter first, then a Bluetooth module named `ECG-…` or `HC-05/06`.
+- **Split screen during a test.** On a desktop-width window (1100 px or more) a running lab test puts the live ECG, RR chart and vitals on the left and the guided test on the right; the tabs, results and serial monitor come back when the test ends.
 - **Serial monitor.** A panel at the bottom (press *Show*) lists the raw lines as received, with timestamps, like the Arduino Serial Monitor. Lines that are not numbers (boot text, Bluetooth setup) are shown in amber.
 - **Mock mode** shows a permanent "synthetic signal" banner. If the board is missing or Bluetooth is out of range, the app shows NO DEVICE and retries every 2 s.
 
 ![A finished rating (LOW, 0.08) and the rating history of a synthetic person whose score rises from LOW to WATCH to HIGH](docs/img/rating.png)
 <sub>A rating in the app, mock mode. Left: a 10-minute recording rated LOW (0.08). Right: the history of the synthetic person T1, whose heart-rate pattern was moved from the clinic pattern to the RBD pattern over three months. All inputs are synthetic: this shows how tracking works, not a finding.</sub>
 
+## Lab tests
+The *Lab tests* tab runs short, guided tests whose expected result is known, so they can be checked on healthy classmates. They also check the device indirectly: a normal deep-breathing result needs accurate beat timing. The protocols and analysis are in `host/lab.py`; every test is a fixed list of timed phases, and the on-screen prompts follow the number of samples actually recorded, so the phases in the analysis match what the person was told to do.
+
+**Before any test** the bench shows a checklist, and each *Run* button stays disabled until its own needs are met: device connected, a person's name, and an age of 5–110. Signal quality (good, noisy, leads off) is shown as a warning but does not block; a recording that is too noisy is caught afterwards by the quality rule and not graded. The server checks the same rules again. The next core test not yet done for that person is highlighted, so every subject goes through the same set: deep breathing → lying to standing → stress. (The Ewing battery's third heart-rate test, Valsalva, needs a pressure gauge and is not included.)
+
+| Test | Duration | What the person does | Result | Grade |
+|---|---|---|---|---|
+| Deep breathing (Ewing) | 1:40 | 30 s settle, then 6 breaths following an on-screen circle: 5 s in, 5 s out | Mean over the 6 breaths of (max − min heart rate); also the E:I ratio | ≥ 15 bpm normal, 11–14 borderline, ≤ 10 abnormal |
+| Lying to standing (Ewing) | 2:00 | 60 s lying still, a "get ready" countdown, then stand up and stay still for 60 s | 30:15 ratio: longest RR around beat 30 (beats 20–40) ÷ shortest RR around beat 15 (beats 5–25) after standing | ≥ 1.04 normal, 1.01–1.03 borderline, ≤ 1.00 abnormal |
+| Stress test | 6:00 | 2 min rest, 2 min of timed sums on screen (type the answer, Enter; the time per sum shrinks after right answers), 2 min recovery | Heart rate during the sums minus at rest (last 90 s of rest vs the sums without their first 15 s); RMSSD change; recovery; sums correct | ≥ 5 bpm RESPONSE, 2–5 WEAK, ≤ 2 NONE (project rule) |
+
+**Heartbeat ID runs on every test**; there is no separate ID step. After a test passes the quality rule, its beats are compared with everyone enrolled: the beat shape is the 1–40 Hz ECG from 0.25 s before to 0.45 s after each R peak, and the match is the median correlation of the beats with each person's average shape. The best match is named if it reaches 0.90, otherwise the answer is "unknown". The answer is logged as correct if it names the person on the bench, or, for someone not yet enrolled, if it says "unknown" (no false match). A person not yet enrolled is then enrolled from that test (needs 30 beats that agree with the median beat). The 0.90 threshold comes from the first real person: they matched their own template at 0.90 or more in 33 of 34 windows of 20 s (median 0.97), while a clearly different heartbeat scored 0.73. Beats that look alike can still be confused, so check it on more people. After each graded test that still matches (≥ 0.85), the person's template is updated (30 % weight), so it follows slow changes in electrode position and heart rate. Deleting someone in the *Heartbeat ID* view makes their next test enroll them again.
+
+**Live ID.** While no test is running, the app also identifies whoever is wired up from the last 20 s of signal, every 5 s, and changes its answer only after two checks in a row agree. The name field stays editable and follows the heartbeat loosely: if it is empty (or was filled by the heartbeat), the name and last age are filled in and a tag shows "identified" with the match. While the field is linked this way, editing the name **renames that person everywhere** (heartbeat template, lab results, ID trials, RBD ratings) instead of creating a new person; a name that already belongs to someone else is refused. The × on the tag unlinks the field when the match is wrong. If a different, unenrolled heartbeat appears, a linked field is cleared and the tag says "new heartbeat". If someone typed another name, the tag only offers the match ("use"). Recording file names keep the old name. **Clear · detect again** (above the name field) takes the person off the bench without deleting anything: the name, age and person view are emptied, the server's live ID restarts (`/api/lab/redetect`), and the tag shows "detecting heartbeat…" until the next two checks agree; type another name to switch person instead. The **ID** button on the tag, and **View** next to each enrolled person in the *Heartbeat ID* view, open a dialog (`/api/lab/idinfo`) with the person's template beat (P, QRS, T labelled), the median of the live beats over it, the live match on a 0.5–1.0 gauge with the 0.90 threshold, the template size and consistency, their match range over past tests, and the closest other enrolled person; it refreshes every 2 s.
+
+**Quality rule.** A test is not graded if fewer than 12 beats are found or more than 10 % are rejected (a beat is kept within 30 % of its local median, looser than the 20 % used for resting HRV, because these tests change heart rate quickly on purpose).
+
+**Results.** During a test the stage shows the instruction, a countdown, the breathing pacer or the sums, and a timeline of the phases; *Abort* deletes the partial recording. Afterwards the result card shows the grade, the value on the normal/borderline/abnormal scale, the heart rate across the phases, and a plain-language explanation (`lab.explain`): one sentence in short; *What happened* (two or three key numbers, e.g. "74 bpm at rest to 77 bpm during the sums"); *Why the body does this* (the nerve or reflex behind it); *What it means medically* (what a normal or low result indicates, e.g. a small breathing swing is the earliest sign of cardiac autonomic neuropathy, and one low result is not a diagnosis); *Could it be the test?* (non-medical causes for this result, such as shallow breathing, a task that was too hard, or beta-blockers); and the heartbeat ID result. Last come two coloured **nerve-damage scales**: this test's value on its own (normal nerves / possible early damage / likely nerve damage), and the person's **Ewing class** from their latest heart-rate tests (Ewing et al. 1985: *normal*; *early damage* = one test abnormal or two borderline; *definite damage* = two or more abnormal; *severe* = definite plus a blood-pressure drop on standing, which needs a cuff and is shown as not measurable). Clicking any row in the *Person* view opens the same card for an earlier result, with its heart-rate curve rebuilt from the saved recording (`/api/lab/series`). The results panel has three views: *Person* (all tests for the person on the bench), *All subjects* (latest result per person and test, with a count of normal results from real device recordings only), and *Heartbeat ID* (enrolled people, accuracy over scored device trials, every identification).
+
+**Files.** Each test's ECG is `data/lab_<test>_<time>_<person>.csv` (same columns as the other recordings); graded results go to `data/lab_results.csv`, heartbeat templates to `data/ids.json`, identifications to `data/id_trials.csv`. Mock runs are marked `mock` and are left out of every count.
+
+**What they can and cannot show.** These are two of the three heart-rate (parasympathetic) tests of the Ewing battery, without Valsalva; the two blood-pressure tests need a cuff and are not done, so nothing can be said about blood-pressure control. The Ewing limits are published adult values (Ewing et al. 1985) and fall with age. Caffeine, nicotine, recent exercise and nerves change the results. The stress and heartbeat-ID thresholds are this project's pre-set rules; heartbeat-ID accuracy depends on placing the electrodes the same way each time. `make test` checks every analysis on synthetic people with a known response (it recovers the set breathing swing, 30:15 ratio, Valsalva ratio and stress rise, refuses a noisy recording, recognises three different beat shapes, calls a stranger unknown, and enrolls a new person on their first test without mistaking them for someone already enrolled); those checks test the code and are not findings.
+
+How to test systematically:
+1. For each subject: enter name and age, tick the battery box, and run the highlighted tests in order. Note caffeine, smoking and exercise in the last 2 h.
+2. Repeat a test once if it says "not graded"; never pick the better of two graded runs.
+3. Heartbeat ID needs nothing extra: each graded test is an identification. Its accuracy is only meaningful across sessions, so run some tests on another day with the electrodes re-attached, then report the accuracy and the number of "unknown" answers from the *Heartbeat ID* view.
+4. Report the *All subjects* table (device rows only), for example "deep breathing normal in 11 of 12".
+
 ## Results
-The full method is in [`docs/white_paper.html`](docs/white_paper.html) (download and open it in a browser) and the complete report in [`docs/report.pdf`](docs/report.pdf). The numbers come from [`docs/results.json`](docs/results.json) (`make model`).
+The numbers come from [`docs/results.json`](docs/results.json) (`make model`). The project report is [`docs/lab_report.pdf`](docs/lab_report.pdf).
 
 **The trap: age.** CAP's healthy controls are 23–42 years old and its RBD patients 58–82. In that comparison (experiment A), age alone separates the groups perfectly (AUC 1.0), so it says nothing about the heart. The primary test is therefore **experiment B: 22 RBD patients vs 21 sleep-clinic patients aged 50+**, and every model must beat an age-only model.
 
@@ -235,16 +277,16 @@ What the samples show: the chain measures the HRV it was given (the set and meas
 |---|---|
 | `firmware/parkinson_band/parkinson_band.ino` | Samples A0 at 250 Hz and prints one number per line, to USB and to an optional Bluetooth module |
 | `host/monitor.py` + `host/monitor.html` | Monitor app in the browser: live ECG sweep, vitals, alarms and voice prompts, source menu, serial monitor, recording → rating, history |
+| `host/lab.py` | Lab-test protocols and their analysis: Ewing heart-rate tests, stress test, heartbeat ID; result files |
 | `host/ecg_logger.py` | Reads the serial stream (or `--mock`), applies a 50 Hz notch, plots live, writes CSV |
 | `host/hrv.py` | R-peak detection with sub-sample interpolation, HRV features; shared by the device and the model |
 | `host/cap.py` | Streams CAP Sleep recordings from PhysioNet and caches beats, sleep stages and chin EMG |
 | `host/rbd_model.py` | ECG model for RBD: fetch, train (or `--mock`), score device recordings, ratings |
 | `host/ecg_sim.py` | Synthetic ECG for mock mode and tests (never used as results) |
-| `host/test_pipeline.py` | 10 hardware-free tests |
+| `host/test_pipeline.py` | 20 hardware-free tests |
 | `Makefile` | Every terminal command |
 | `data/` | Your recordings, ratings and the CAP cache (created locally, not in the repository) |
-| `docs/report.pdf` | The full project report (7 pages) |
-| `docs/white_paper.html` | The RBD model: method, testing flow, results, comparison |
+| `docs/lab_report.html` → `docs/lab_report.pdf` | The project report (the only one): cover page, how the ECG works, how we record it, why the Ewing tests, nerve-damage criteria and class, how heartbeat ID matches people, each person's ID factor, why ID takes time; real-data figures, app screenshots and openly licensed figures in `docs/img/` |
 | `docs/results.json` | Output of `make model` |
 | `docs/evidence_report.md`, `docs/evidence_map.html` | Literature review of what an ECG can show about early Parkinson's, and a visual map of its 68 sources |
 | `docs/research_notes/` | The cited notes behind the report |
@@ -254,12 +296,13 @@ What the samples show: the chain measures the HRV it was given (the set and meas
 1. Add a sample counter to each serial line so the logger can detect dropped samples.
 2. Compare the device against a reference recorded at the same time (Polar H10), using Bland–Altman analysis.
 3. Build the chin-EMG REM-atonia feature and add the ECG + EMG model. Chin EMG is already cached by `make cap`; `emg_features()` in `rbd_model.py` is where it plugs in.
-4. Test the Bluetooth path with an HC-05/HC-06 module.
+4. Test the Bluetooth paths with a module: HC-05/HC-06 over a paired port, HM-10-type BLE from the browser.
+5. Add the two blood-pressure Ewing tests with an automatic arm cuff (readings typed into the app).
 
 ## References
 - Terzano MG, et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. *Sleep Medicine* 2001; 2(6): 537–553.
 - Goldberger AL, et al. PhysioBank, PhysioToolkit, and PhysioNet. *Circulation* 2000; 101(23): e215–e220. CAP Sleep Database: https://physionet.org/content/capslpdb/
-- The full reference list is in [`docs/report.pdf`](docs/report.pdf) and [`docs/evidence_report.md`](docs/evidence_report.md).
+- References are in [`docs/lab_report.pdf`](docs/lab_report.pdf) and [`docs/evidence_report.md`](docs/evidence_report.md).
 
 ## License
 [MIT](LICENSE) © 2026 Saleh Waleed and Othman Mahmood. The CAP Sleep Database is not included; `make cap` downloads it from PhysioNet under its own license.
