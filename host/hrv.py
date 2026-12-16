@@ -55,13 +55,13 @@ def detect_r_peaks(ecg, fs):
     return (idx + np.clip(frac, -0.5, 0.5)) / fs
 
 
-def clean_rr(times):
-    """RR intervals (s), their end times, and a mask of plausible beats (0.3–2.0 s, within 20 % of local median)."""
+def clean_rr(times, tol=0.2):
+    """RR intervals (s), their end times, and a mask of plausible beats (0.3–2.0 s, within tol (20 %) of local median)."""
     rr = np.diff(times)
     if len(rr) < 11:
         return rr, times[1:], np.zeros(len(rr), bool)
     med = np.median(sliding_window_view(np.pad(rr, 5, mode="edge"), 11), axis=1)
-    ok = (rr > 0.3) & (rr < 2.0) & (np.abs(rr - med) < 0.2 * med)
+    ok = (rr > 0.3) & (rr < 2.0) & (np.abs(rr - med) < tol * med)
     return rr, times[1:], ok
 
 

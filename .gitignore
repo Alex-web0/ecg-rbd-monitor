@@ -5,3 +5,10 @@ __pycache__/
 # Recordings, ratings and the CAP Sleep cache stay on this computer (personal health data, third-party dataset).
 data/*
 !data/.gitkeep
+
+# Built by make site (the guide website keeps only index.html in git)
+site/ecg-rbd-monitor.zip
+site/package-info.json
+site/lab_report.pdf
+site/img/
+.firebase/

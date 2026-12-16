@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Low-Cost ECG for Ewing Heart-Rate Tests and Heartbeat Identification</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font: 14.5px/1.6 Georgia, "Times New Roman", serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 18px 48px; }
+  h1 { font: 700 27px/1.2 Helvetica, Arial, sans-serif; margin: 0 0 4px; }
+  h2 { font: 700 21px/1.3 Helvetica, Arial, sans-serif; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 1.5px solid #000; break-after: avoid; }
+  h2 small { display: block; font-size: 13px; font-weight: 400; color: #555; letter-spacing: .06em; text-transform: uppercase; }
+  .chapter { break-before: page; padding-top: 4px; }
+  .front { break-before: page; }
+  h3 { font: 700 15px Helvetica, Arial, sans-serif; margin: 20px 0 6px; break-after: avoid; }
+  h4 { font: 700 13.5px Helvetica, Arial, sans-serif; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 0 0 9px; text-align: justify; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 13px; break-inside: avoid; }
+  th, td { border: 1px solid #000; padding: 5px 8px; text-align: left; vertical-align: top; }
+  th { background: #e9e9e9; font: 700 12px Helvetica, Arial, sans-serif; }
+  .tcap { font: 12px/1.45 Helvetica, Arial, sans-serif; color: #333; margin: 12px 0 0; break-after: avoid; }
+  .tcap b { color: #000; }
+  .tblock { break-inside: avoid; margin-bottom: 14px; }
+  .note { border-left: 3px solid #000; padding: 6px 12px; background: #f3f3f3; font-size: 13px; margin: 10px 0; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figure img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid #ddd; }
+  figure.small img { max-width: 58%; }
+  figure.mid img { max-width: 78%; }
+  .pair { display: flex; gap: 12px; align-items: flex-start; }
+  .pair figure { flex: 1; margin-top: 0; }
+  figcaption { font: 12px/1.45 Helvetica, Arial, sans-serif; color: #333; margin-top: 5px; }
+  figcaption b { color: #000; }
+  .src { color: #666; }
+  code { font: 12px Menlo, Consolas, monospace; }
+  .scale { display: flex; gap: 3px; margin: 8px 0 4px; font: 600 12px/1.25 Helvetica, Arial, sans-serif; color: #fff; break-inside: avoid; }
+  .scale div { flex: 1; padding: 8px 9px; border-radius: 6px; }
+  .scale small { display: block; font-weight: 400; font-size: 11px; margin-top: 2px; }
+  .scale .na { background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(255,255,255,.25) 6px 12px); }
+  svg.dia { display: block; width: 100%; height: auto; margin: 10px auto 0; }
+  svg.dia text { font: 12.5px Helvetica, Arial, sans-serif; fill: #000; }
+  svg.dia .small { font-size: 11px; }
+  svg.dia rect, svg.dia polygon { fill: #fff; stroke: #000; stroke-width: 1.4; }
+  svg.dia .end { fill: #e6e6e6; }
+  svg.dia line, svg.dia path { stroke: #000; stroke-width: 1.4; fill: none; }
+  svg.dia .bar { fill: #11875d; stroke: none; }
+  svg.dia .grid { stroke: #bbb; stroke-width: .8; }
+  svg.dia .lim { stroke: #d23f45; stroke-dasharray: 6 4; }
+  svg.flow { max-width: 520px; }
+  .refs { font-size: 13px; padding-left: 28px; }
+  .refs li { margin-bottom: 5px; }
+  .toc { list-style: none; padding: 0; margin: 0; font: 13.5px/1.5 Helvetica, Arial, sans-serif; }
+  .toc li { display: flex; align-items: baseline; margin: 0; }
+  .toc li.c { font-weight: 700; margin-top: 9px; }
+  .toc li.s { padding-left: 22px; }
+  .toc li .t { white-space: nowrap; }
+  .toc li .dots { flex: 1; border-bottom: 1px dotted #888; margin: 0 6px; transform: translateY(-4px); }
+  .toc li .pg { min-width: 22px; text-align: right; }
+  .abbr td:first-child { width: 110px; font-weight: 700; }
+  .kw { font-size: 13.5px; }
+  .cover { position: relative; height: 250mm; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: Helvetica, Arial, sans-serif; }
+  .cover .logo { position: absolute; top: 0; width: 40mm; }
+  .cover .logo.l { left: 0; } .cover .logo.r { right: 0; }
+  .cover .kind { margin-top: 62mm; font: 400 15px Helvetica, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #444; }
+  .cover h1 { margin-top: 8px; font: 700 30px/1.2 Helvetica, Arial, sans-serif; }
+  .cover .csub { font: 400 16px/1.45 Helvetica, Arial, sans-serif; color: #333; margin: 8px 0 18px; }
+  .cover .inst { font: 400 15.5px/1.55 Helvetica, Arial, sans-serif; }
+  .cover .who { font: 400 21px/1.5 Helvetica, sans-serif; margin-top: 14mm; }
+  .cover .who b { display: block; font-family: Georgia, serif; font-size: 20px; }
+  .cover .who + .who { margin-top: 8mm; }
+  .cover .date { margin-top: auto; font-size: 14px; color: #444; }
+  @media print { main { padding: 0; max-width: none; } body { font-size: 12.5px; } }
+  @page { size: A4; margin: 18mm 17mm 20mm; }
+</style>
+</head>
+<body>
+<main>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <img class="logo l" src="img/logo_engineering.png" alt="College of Engineering, University of Mosul">
+  <img class="logo r" src="img/logo_uom.png" alt="University of Mosul">
+  <div class="kind">Project Report</div>
+  <h1>A Low-Cost ECG for Ewing Heart-Rate Tests<br>and Heartbeat Identification</h1>
+  <div class="csub">An AD8232 + ESP8266 single-lead ECG and a browser monitor platform</div>
+  <div class="inst">University Of Mosul<br>College Of Engineering<br>Department Of Computer Engineering</div>
+  <div class="who"><b>Done By:</b>Saleh Waleed Saleh<br>Othman Mahmood</div>
+  <div class="who"><b>Supervised By:</b>Dr. Basman Mahmood<br>Real-Time Systems Lab</div>
+  <div class="date">December 2026</div>
+</section>
+
+<!-- ============================== ABSTRACT ============================== -->
+<section class="front">
+<h2>Abstract</h2>
+<p>Damage to the nerves that control the heart (cardiac autonomic neuropathy) is common in diabetes and with ageing, and usually gives no symptoms until it is advanced. The standard bedside check is the Ewing battery of tests, two of which need only an electrocardiogram (ECG). Dedicated hospital systems for these tests are expensive, and they are scarcest where diabetes is growing fastest: in a Ugandan diabetes clinic half of the patients had this damage, while in Greater Accra, Ghana, no primary health facility had an ECG at all.</p>
+<p>This project built a single-lead ECG from an AD8232 amplifier board and a NodeMCU ESP8266 microcontroller (250 samples per second, 24,000 IQD, about US$18), and a browser-based platform that guides, records, quality-checks and grades two of Ewing's heart-rate tests: deep breathing and lying to standing. An extra mental-stress test was added. Each recording is also labelled with the person tested by matching the shape of their heartbeat against stored templates (heartbeat identification). The hardware is deliberately minimal: two mass-market modules that can be bought, replaced and repaired almost anywhere, under half of one person's yearly health spending in a low-income country (about US$43). The engineering is in open-source software (MIT licence) that anyone can adapt, published with a 3D build guide and a one-click software package.</p>
+<p>Six people were recorded; five of them, aged 18 to 27, completed graded tests. All seven deep-breathing tests were normal (25.3 to 30.3 beats per minute, normal is 15 or more) and the one lying-to-standing test was normal (30:15 ratio 1.30, normal is 1.04 or more), as expected for healthy young adults. Stress responses were weak or absent. Heartbeat identification recognised enrolled people in 5 of 6 tests but wrongly named 2 of 4 people who were not yet enrolled, so the match limit chosen from the first two people does not hold for five. The device has not yet been compared with a hospital ECG. That comparison, a blood-pressure cuff for Ewing's remaining tests, and more volunteers are the next steps.</p>
+<p class="kw"><b>Keywords:</b> electrocardiogram, autonomic neuropathy, Ewing tests, heart-rate variability, AD8232, ESP8266, ECG biometrics, low-resource settings, open-source medical hardware.</p>
+<div class="note">“Real recording” in this report means this device on a real person; no simulated data is shown as a result. People are named as they were entered in the app: <b>salih</b> = Saleh Waleed Saleh and <b>OTHMAN</b> = Othman Mahmood (the authors); Steven, Jinx, salam and Abdulrahman are volunteers. This is a student research prototype, not a medical device, and its results are not a diagnosis.</div>
+</section>
+
+<!-- ============================== CONTENTS ============================== -->
+<section class="front">
+<h2>Table of Contents</h2>
+<ul class="toc" id="toc">
+  <li class="c"><span class="t">Abstract</span><span class="dots"></span><span class="pg" data-h="Abstract">2</span></li>
+  <li class="c"><span class="t">List of Abbreviations</span><span class="dots"></span><span class="pg" data-h="List of Abbreviations">4</span></li>
+  <li class="c"><span class="t">1 Introduction</span><span class="dots"></span><span class="pg" data-h="Introduction">5</span></li>
+  <li class="s"><span class="t">1.1 Background</span><span class="dots"></span><span class="pg" data-h="1.1 Background">5</span></li>
+  <li class="s"><span class="t">1.2 Problem Statement</span><span class="dots"></span><span class="pg" data-h="1.2 Problem Statement">5</span></li>
+  <li class="s"><span class="t">1.3 Objectives</span><span class="dots"></span><span class="pg" data-h="1.3 Objectives">5</span></li>
+  <li class="s"><span class="t">1.4 Scope and Limitations</span><span class="dots"></span><span class="pg" data-h="1.4 Scope and Limitations">5</span></li>
+  <li class="s"><span class="t">1.5 Report Organisation</span><span class="dots"></span><span class="pg" data-h="1.5 Report Organisation">6</span></li>
+  <li class="c"><span class="t">2 Theoretical Background</span><span class="dots"></span><span class="pg" data-h="Theoretical Background">7</span></li>
+  <li class="s"><span class="t">2.1 How the ECG Works</span><span class="dots"></span><span class="pg" data-h="2.1 How the ECG Works">7</span></li>
+  <li class="s"><span class="t">2.2 ECG Leads</span><span class="dots"></span><span class="pg" data-h="2.2 ECG Leads">7</span></li>
+  <li class="s"><span class="t">2.3 Nervous Control of the Heart Rate</span><span class="dots"></span><span class="pg" data-h="2.3 Nervous Control of the Heart Rate">8</span></li>
+  <li class="s"><span class="t">2.4 The Ewing Tests</span><span class="dots"></span><span class="pg" data-h="2.4 The Ewing Tests">9</span></li>
+  <li class="s"><span class="t">2.5 Identifying People by Their ECG</span><span class="dots"></span><span class="pg" data-h="2.5 Identifying People by Their ECG">10</span></li>
+  <li class="c"><span class="t">3 System Design and Methodology</span><span class="dots"></span><span class="pg" data-h="System Design and Methodology">11</span></li>
+  <li class="s"><span class="t">3.1 System Overview</span><span class="dots"></span><span class="pg" data-h="3.1 System Overview">11</span></li>
+  <li class="s"><span class="t">3.2 Hardware</span><span class="dots"></span><span class="pg" data-h="3.2 Hardware">11</span></li>
+  <li class="s"><span class="t">3.3 Firmware</span><span class="dots"></span><span class="pg" data-h="3.3 Firmware">12</span></li>
+  <li class="s"><span class="t">3.4 Software Platform</span><span class="dots"></span><span class="pg" data-h="3.4 Software Platform">12</span></li>
+  <li class="s"><span class="t">3.5 Test Protocols</span><span class="dots"></span><span class="pg" data-h="3.5 Test Protocols">14</span></li>
+  <li class="s"><span class="t">3.6 Grading Criteria and Nerve-Damage Class</span><span class="dots"></span><span class="pg" data-h="3.6 Grading Criteria and Nerve-Damage Class">14</span></li>
+  <li class="s"><span class="t">3.7 Heartbeat Identification Method</span><span class="dots"></span><span class="pg" data-h="3.7 Heartbeat Identification Method">15</span></li>
+  <li class="c"><span class="t">4 Results</span><span class="dots"></span><span class="pg" data-h="Results">16</span></li>
+  <li class="s"><span class="t">4.1 Subjects and Recordings</span><span class="dots"></span><span class="pg" data-h="4.1 Subjects and Recordings">16</span></li>
+  <li class="s"><span class="t">4.2 Signal Quality</span><span class="dots"></span><span class="pg" data-h="4.2 Signal Quality">16</span></li>
+  <li class="s"><span class="t">4.3 Ewing Test Results</span><span class="dots"></span><span class="pg" data-h="4.3 Ewing Test Results">17</span></li>
+  <li class="s"><span class="t">4.4 Heartbeat Identification Results</span><span class="dots"></span><span class="pg" data-h="4.4 Heartbeat Identification Results">18</span></li>
+  <li class="c"><span class="t">5 Discussion</span><span class="dots"></span><span class="pg" data-h="Discussion">21</span></li>
+  <li class="s"><span class="t">5.1 Interpretation of the Results</span><span class="dots"></span><span class="pg" data-h="5.1 Interpretation of the Results">21</span></li>
+  <li class="s"><span class="t">5.2 Affordability for Low-Resource Settings</span><span class="dots"></span><span class="pg" data-h="5.2 Affordability for Low-Resource Settings">21</span></li>
+  <li class="s"><span class="t">5.3 Limitations</span><span class="dots"></span><span class="pg" data-h="5.3 Limitations">23</span></li>
+  <li class="c"><span class="t">6 Conclusion and Future Work</span><span class="dots"></span><span class="pg" data-h="Conclusion and Future Work">24</span></li>
+  <li class="s"><span class="t">6.1 Conclusion</span><span class="dots"></span><span class="pg" data-h="6.1 Conclusion">24</span></li>
+  <li class="s"><span class="t">6.2 Sharing the System: Build Guide and Software Package</span><span class="dots"></span><span class="pg" data-h="6.2 Sharing the System">24</span></li>
+  <li class="s"><span class="t">6.3 Future Work</span><span class="dots"></span><span class="pg" data-h="6.3 Future Work">25</span></li>
+  <li class="c"><span class="t">References</span><span class="dots"></span><span class="pg" data-h="References">26</span></li>
+  <li class="c"><span class="t">Appendix A: Running the System</span><span class="dots"></span><span class="pg" data-h="Appendix A">27</span></li>
+</ul>
+</section>
+
+<!-- ============================== ABBREVIATIONS ============================== -->
+<section class="front">
+<h2>List of Abbreviations</h2>
+<table class="abbr">
+  <tr><td>ADC</td><td>Analogue-to-digital converter</td></tr>
+  <tr><td>BLE</td><td>Bluetooth Low Energy</td></tr>
+  <tr><td>BP</td><td>Blood pressure</td></tr>
+  <tr><td>bpm</td><td>Beats per minute</td></tr>
+  <tr><td>CAN</td><td>Cardiac autonomic neuropathy (damage to the heart's nerves)</td></tr>
+  <tr><td>CSV</td><td>Comma-separated values (the file format of saved recordings)</td></tr>
+  <tr><td>ECG</td><td>Electrocardiogram</td></tr>
+  <tr><td>HRV</td><td>Heart-rate variability</td></tr>
+  <tr><td>LA, RA, RL</td><td>Left arm, right arm, right leg (electrode positions)</td></tr>
+  <tr><td>mV</td><td>Millivolt</td></tr>
+  <tr><td>P, QRS, T</td><td>The three waves of one heartbeat on the ECG</td></tr>
+  <tr><td>QR code</td><td>Quick Response code (a square barcode that a phone camera opens as a link)</td></tr>
+  <tr><td>RMSSD</td><td>Root mean square of successive differences between beat intervals</td></tr>
+  <tr><td>RR interval</td><td>Time from one R peak to the next (the beat interval)</td></tr>
+  <tr><td>SDNN</td><td>Standard deviation of beat intervals</td></tr>
+  <tr><td>SHA-256</td><td>Secure Hash Algorithm, 256-bit (a fingerprint that shows a file is unchanged)</td></tr>
+</table>
+</section>
+
+<!-- ============================== CHAPTER 1 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 1</small>Introduction</h2>
+
+<h3>1.1 Background</h3>
+<p>The heart beats on its own, but its rate is steered all the time by two sets of nerves: the vagus nerve slows it (the “brake”) and the sympathetic nerves speed it up (the “accelerator”). Together they are part of the autonomic nervous system. When these nerves are damaged, a condition called cardiac autonomic neuropathy (CAN), the heart can no longer adjust its rate properly to breathing, posture and effort [1, 3].</p>
+<p>An electrocardiogram (ECG) records the electrical signal of every heartbeat. Because it times every beat to the millisecond, it shows how well these nerves are working even though the nerves themselves cannot be seen. This is the basis of the Ewing tests, the standard bedside check of the heart's nerves since 1982 [1, 2].</p>
+<p><b>Where the need is greatest.</b> In a diabetes clinic in Mbarara, Uganda, 52.2 % of 299 patients had CAN on Ewing's tests, including the two heart-rate tests this project runs [8]. The International Diabetes Federation expects the number of adults with diabetes in Africa to grow from 24.6 million in 2024 to 59.5 million in 2050, the fastest rise of any region, and 72.6 % of them are currently undiagnosed [9]. Yet the equipment to test them is scarce: in a survey of 44 facilities in Greater Accra, Ghana, no primary-level facility had an ECG and only one in three district hospitals and polyclinics had one [10]. Equipment that is bought often stops working: across developing countries, 38.3 % of 112,040 pieces of medical equipment were out of service [11]. All of this happens on health budgets of about US$43 per person per year in low-income countries, against US$3,731 in high-income countries [12].</p>
+
+<h3>1.2 Problem Statement</h3>
+<p>CAN is common in diabetes and with ageing. These conditions damage nerves longest-first, and the vagus is the longest of the heart's nerves, so it is affected early, often years before the person notices anything [1, 3]. Once it is advanced it is linked to a fast fixed heart rate, dizziness on standing, heart attacks without chest pain and, in diabetes, a shorter life [2, 3].</p>
+<p>Early damage can be found with simple tests, but the dedicated systems used to run them cost thousands of US dollars and are rarely found where they are needed most (Section 1.1). The problem this project addresses is therefore: <b>can a very low-cost ECG, built from parts sold almost anywhere, run the ECG-based Ewing tests with our own open software reliably enough to be useful, at a price a low-resource clinic can afford?</b></p>
+
+<h3>1.3 Objectives</h3>
+<ol>
+  <li>Build a single-lead ECG from low-cost, widely sold parts that records a signal clean enough to time every heartbeat.</li>
+  <li>Build a software platform that guides the person through the ECG-only Ewing heart-rate tests, records them, checks their quality and grades them against the published limits.</li>
+  <li>Identify the person being tested from the shape of their heartbeat, so that results are labelled automatically.</li>
+  <li>Test the system on real volunteers and report the results, including what the system cannot yet show.</li>
+  <li>Make the system affordable and reproducible where medical equipment is scarce: compare its cost with the alternatives, and publish a step-by-step build guide and the complete open-source software package.</li>
+</ol>
+
+<h3>1.4 Scope and Limitations</h3>
+<ul>
+  <li><b>In scope:</b> one ECG lead (lead I); two of Ewing's heart-rate tests (deep breathing and lying to standing); an extra mental-stress test; heartbeat identification; tests on volunteers.</li>
+  <li><b>Out of scope:</b> the Valsalva test (it needs a pressure gauge to blow into and strains the chest), Ewing's two blood-pressure tests (they need a cuff), patients, and any medical diagnosis.</li>
+  <li><b>Safety:</b> the amplifier board has no electrical isolation from the mains, so the laptop always runs on battery with its charger unplugged whenever electrodes are on a person.</li>
+</ul>
+
+<h3>1.5 Report Organisation</h3>
+<p>Chapter 2 explains how the ECG works, how the nerves control the heart rate, the Ewing tests and ECG-based identification. Chapter 3 describes the hardware, firmware, software platform, test protocols, grading rules and identification method. Chapter 4 presents the results from real recordings. Chapter 5 discusses them, compares the cost with hospital equipment and lists the limitations. Chapter 6 concludes, describes how the system is shared so that others can rebuild it, and describes future work. Appendix A explains how to run the system.</p>
+</section>
+
+<!-- ============================== CHAPTER 2 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 2</small>Theoretical Background</h2>
+
+<h3>2.1 How the ECG Works</h3>
+<h4>Where the electricity comes from</h4>
+<ul>
+  <li><b>Charged cells.</b> Every heart-muscle cell pumps charged salt particles (sodium, potassium, calcium) across its wall, so at rest its inside sits about 90 mV below its outside, like a tiny charged battery.</li>
+  <li><b>Firing.</b> When a cell is triggered, sodium and calcium rush in and the voltage flips; this is what makes the cell squeeze. Potassium then flows out and the cell returns to rest, ready for the next beat.</li>
+  <li><b>A travelling wave.</b> Each firing cell triggers its neighbours, so a wave of flipping voltage sweeps across the heart. Millions of cells doing this together create an electric field around the heart.</li>
+  <li><b>To the skin.</b> Body fluids are salty and conduct electricity, so this field reaches the skin, where it is about 1 mV. Two electrodes on the skin measure the voltage between them over time: that is the ECG.</li>
+</ul>
+<h4>The order of a beat</h4>
+<p>Each beat starts in the heart's natural pacemaker (the sinoatrial node) in the upper right chamber. The signal spreads over the two upper chambers (the <b>atria</b>), waits about 0.1 s at a relay point (the atrioventricular node) so they can finish emptying, then runs down fast-conducting fibres into the two lower chambers (the <b>ventricles</b>), which pump blood to the body (Figure 2.1).</p>
+<p>So every beat draws three waves (Figure 2.2): <b>P</b> = the atria fire, <b>QRS</b> = the ventricles fire (the tall spike; its top is the <b>R peak</b>), <b>T</b> = the ventricles reset. The time from one R peak to the next is the <b>RR interval</b>, and heart rate in beats per minute = 60 ÷ RR interval in seconds.</p>
+<div class="pair">
+  <figure><img src="img/web_conduction.png" alt="Conduction system of the heart"><figcaption><b>Figure 2.1.</b> The heart's wiring: pacemaker (sinoatrial node) → upper chambers → relay point (atrioventricular node) → fast fibres into the lower chambers. <span class="src">Source: Madhero88, Wikimedia Commons, CC BY 3.0.</span></figcaption></figure>
+  <figure><img src="img/web_ecg_waves.png" alt="Labelled ECG waves"><figcaption><b>Figure 2.2.</b> One beat: the P, QRS and T waves. <span class="src">Source: A. Atkielski, Wikimedia Commons, public domain.</span></figcaption></figure>
+</div>
+
+<h3>2.2 ECG Leads</h3>
+<p>A <b>lead</b> is one view of the heart's electric field, given by the voltage between two electrode positions. The six limb leads (Figure 2.3) use electrodes on the right arm, the left arm and the left leg, with the right leg as a reference. This project records <b>lead I</b>: left arm minus right arm. Wrists and ankles give the same view as the upper arms with less movement noise. Different positions give different wave shapes, so a person must always be recorded with the same placement; this matters for identification (Section 2.5). One lead is enough for the Ewing tests, because they only need the time of each beat.</p>
+<figure class="mid"><img src="img/web_limb_leads.png" alt="Limb leads"><figcaption><b>Figure 2.3.</b> The six standard views from limb electrodes; this project records the first (lead I, left arm minus right arm). <span class="src">Source: Npatchett, Wikimedia Commons, CC BY-SA 4.0.</span></figcaption></figure>
+
+<h3>2.3 Nervous Control of the Heart Rate</h3>
+<ul>
+  <li><b>The pacemaker is nerve-controlled.</b> Left alone, the heart's pacemaker fires at about 100 bpm. The vagus nerve slows it within a single beat; the sympathetic nerves speed it up over a few seconds (Figure 2.4). The heart rate at any moment is the balance of the two.</li>
+  <li><b>Healthy nerves move the rate fast.</b> Breathing in briefly lifts the vagal brake (rate up) and breathing out puts it back (rate down). On standing up, the brake lifts and the rate peaks near the 15th beat; then pressure sensors in the neck notice that blood pressure has recovered and slow the heart again near the 30th beat.</li>
+  <li><b>Damaged nerves cannot.</b> When these nerves are damaged, the heart rate becomes almost fixed: the swing with breathing and the jump after standing shrink. That smaller swing is what the Ewing tests measure [1, 2].</li>
+</ul>
+<figure class="small"><img src="img/web_ans.jpg" alt="The autonomic nervous system"><figcaption><b>Figure 2.4.</b> The autonomic nerves: the brake side (left) slows the heart, the accelerator side (right) speeds it up. <span class="src">Source: Geo-Science-International, Wikimedia Commons, CC0.</span></figcaption></figure>
+
+<h3>2.4 The Ewing Tests</h3>
+<p>Ewing and Clarke [1] described a battery of five simple tests of the heart's nerves, and Ewing et al. [2] confirmed their value over ten years in people with diabetes. Three tests use only the ECG and two need blood pressure (Table 2.1).</p>
+<div class="tblock">
+<div class="tcap"><b>Table 2.1.</b> The five Ewing tests and which ones this project runs.</div>
+<table>
+  <tr><th>Test</th><th>Measures</th><th>Needs</th><th>This project</th></tr>
+  <tr><td>Deep breathing</td><td>Heart-rate swing during slow deep breaths</td><td>ECG</td><td>Run</td></tr>
+  <tr><td>Lying to standing</td><td>30:15 ratio of beat intervals after standing</td><td>ECG</td><td>Run</td></tr>
+  <tr><td>Valsalva manoeuvre</td><td>Heart-rate change while blowing against a pressure</td><td>ECG + pressure gauge</td><td>Not run (strains the chest)</td></tr>
+  <tr><td>Blood pressure on standing</td><td>Fall in systolic blood pressure after standing</td><td>Cuff</td><td>Future work</td></tr>
+  <tr><td>Sustained handgrip</td><td>Rise in diastolic blood pressure during a 30 % grip</td><td>Cuff + grip meter</td><td>Future work</td></tr>
+</table>
+</div>
+<p>The heart-rate tests were chosen because they give the most repeatable results of the set [2], need no cuff, take 1½ to 2 minutes, use no needles, and give one number each with published normal limits, so the device can be checked on healthy volunteers. They also test the device itself: normal values are only reached if every beat is timed accurately.</p>
+
+<h3>2.5 Identifying People by Their ECG</h3>
+<p>People can be told apart by the <b>shape of the P–QRS–T wave</b>, not by heart rate, which changes all the time [6]. The electrodes see the heart's electric field from outside the body, so the shape depends on things that differ between people and change little over months:</p>
+<ul>
+  <li><b>Heart size and muscle thickness:</b> a thicker main pumping chamber gives a taller QRS compared with P and T.</li>
+  <li><b>Position and tilt in the chest:</b> the angle at which the heart sits sets how tall or flat each wave looks from the arms.</li>
+  <li><b>The wiring:</b> the exact paths the signal takes set the widths and spacing of the waves inside one beat.</li>
+  <li><b>The body around it:</b> chest shape, fat and tissue between heart and skin change the signal on its way out.</li>
+</ul>
+<p>The shape stays the same as long as the electrodes go in the same places; it changes with electrode position, posture, very different heart rates (the T wave moves) and heart disease.</p>
+</section>
+
+<!-- ============================== CHAPTER 3 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 3</small>System Design and Methodology</h2>
+
+<h3>3.1 System Overview</h3>
+<p>The system has five stages (Figure 3.1). Three electrodes pick up the 1 mV heart signal; the AD8232 board amplifies and filters it; the ESP8266 board turns it into numbers 250 times a second and sends them over USB (or Bluetooth); and the platform on a laptop finds every beat, runs the tests, grades them and identifies the person.</p>
+<svg class="dia" viewBox="0 0 712 96" role="img" aria-label="System block diagram">
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#000;stroke:none"/></marker></defs>
+  <rect x="4" y="14" width="120" height="66" rx="6"/><text x="64" y="40" text-anchor="middle">Electrodes</text><text class="small" x="64" y="58" text-anchor="middle">RA, LA, RL · 1 mV</text>
+  <line x1="124" y1="47" x2="148" y2="47" marker-end="url(#b)"/>
+  <rect x="150" y="14" width="120" height="66" rx="6"/><text x="210" y="40" text-anchor="middle">AD8232</text><text class="small" x="210" y="58" text-anchor="middle">gain ×1,100, 0.5–40 Hz</text>
+  <line x1="270" y1="47" x2="294" y2="47" marker-end="url(#b)"/>
+  <rect x="296" y="14" width="120" height="66" rx="6"/><text x="356" y="40" text-anchor="middle">ESP8266</text><text class="small" x="356" y="58" text-anchor="middle">A0, 10-bit, 250 Hz</text>
+  <line x1="416" y1="47" x2="440" y2="47" marker-end="url(#b)"/>
+  <rect x="442" y="14" width="120" height="66" rx="6"/><text x="502" y="40" text-anchor="middle">USB / Bluetooth</text><text class="small" x="502" y="58" text-anchor="middle">115,200 baud</text>
+  <line x1="562" y1="47" x2="586" y2="47" marker-end="url(#b)"/>
+  <rect class="end" x="588" y="14" width="120" height="66" rx="6"/><text x="648" y="40" text-anchor="middle">Platform</text><text class="small" x="648" y="58" text-anchor="middle">laptop, on battery</text>
+</svg>
+<figcaption style="text-align:center"><b>Figure 3.1.</b> Block diagram of the system.</figcaption>
+
+<h3>3.2 Hardware</h3>
+<p><b>Amplifier.</b> The AD8232 is a single-lead heart-monitor front end [7]. Its instrumentation amplifier has a fixed gain of 100 and the board's output stage adds a gain of 11, about 1,100 in total, so 1 mV at the skin becomes about 1.1 V, which fits the 0–3.3 V input of the ESP8266 board. It blocks the steady (DC) voltage of the electrode–skin contact, keeps roughly 0.5–40 Hz, and drives the right-leg electrode to cancel mains noise picked up by the body.</p>
+<p><b>Microcontroller.</b> A NodeMCU (LoLin V3) ESP8266 board reads the amplifier output on its analogue pin A0 as a number from 0 to 1023. Its Wi-Fi radio is switched off because it adds noise. The ESP8266 has no Bluetooth of its own; an optional HC-05/HC-06 (classic) or HM-10 (BLE) module on pin D4 carries the same stream wirelessly.</p>
+<div class="tblock">
+<div class="tcap"><b>Table 3.1.</b> Hardware parts and their roles.</div>
+<table>
+  <tr><th>Part</th><th>Role</th><th>Key value</th></tr>
+  <tr><td>3 electrode prongs and reusable electrode stickers</td><td>Pick up the heart signal at right arm, left arm and right leg</td><td>lead I = LA − RA</td></tr>
+  <tr><td>AD8232 amplifier board</td><td>Amplify, filter, cancel body noise</td><td>gain ≈ 1,100, 0.5–40 Hz</td></tr>
+  <tr><td>NodeMCU ESP8266 board</td><td>Digitise and send one number per line</td><td>10-bit, 250 samples/s</td></tr>
+  <tr><td>Micro-USB cable</td><td>Serial link to the laptop</td><td>115,200 baud</td></tr>
+  <tr><td>HC-05 / HM-10 module (optional)</td><td>Wireless link</td><td>same stream</td></tr>
+  <tr><td>Laptop (battery only)</td><td>Runs the platform</td><td>Python + browser</td></tr>
+</table>
+</div>
+<div class="tblock">
+<div class="tcap"><b>Table 3.2.</b> Wiring between the boards.</div>
+<table>
+  <tr><th>From</th><th>To (NodeMCU)</th><th>Note</th></tr>
+  <tr><td>AD8232 3.3V</td><td>3V</td><td>not 5 V</td></tr>
+  <tr><td>AD8232 GND</td><td>G</td><td></td></tr>
+  <tr><td>AD8232 OUTPUT</td><td>A0</td><td>10-bit ADC, 0–1023</td></tr>
+  <tr><td>AD8232 LO+ / LO−</td><td>D1 / D2</td><td>optional leads-off detection</td></tr>
+  <tr><td>Bluetooth module VCC / GND / RXD</td><td>VIN / G / D4</td><td>optional; D4 = transmit-only serial port</td></tr>
+</table>
+</div>
+<p><b>Is 250 samples a second enough?</b> It gives one sample every 4 ms, the minimum international guidelines recommend for timing heartbeats [4]. Each beat is timed to within about ±2 ms, which changes the 30:15 ratio by only about ±0.005, far smaller than the gap between “normal” and “abnormal”.</p>
+
+<h3>3.3 Firmware</h3>
+<p>The firmware (<code>firmware/parkinson_band/parkinson_band.ino</code>) reads A0 at a fixed 250 Hz and sends each reading as one line of text, <code>"&lt;0..1023&gt;\n"</code>, at 115,200 baud on USB and, at the same time, on the Bluetooth module. If leads-off detection is wired and an electrode comes loose, it sends <code>0</code>. At start-up it sends the setup commands that set any of the supported Bluetooth modules to 115,200 baud and the name <i>ECG-ESP8266</i>.</p>
+
+<h3>3.4 Software Platform</h3>
+<p>The platform (<code>host/monitor.py</code> and <code>host/monitor.html</code>) is a small Python server with a browser page, updated live with server-sent events. For each recording it:</p>
+<ol>
+  <li>removes the 50 Hz mains hum with a notch filter (Iraqi mains runs at 50 Hz);</li>
+  <li>finds every R peak (on a 5–25 Hz band-passed copy of the signal) and the RR intervals between them;</li>
+  <li>rejects implausible beats as noise and computes heart rate and the variability measures RMSSD and SDNN;</li>
+  <li>guides the person through each test with timed phases and on-screen prompts, saves the raw recording as a CSV file, then grades it.</li>
+</ol>
+<figure><img src="img/shot_live.jpg" alt="Monitor app, live view"><figcaption><b>Figure 3.2. Real recording, screenshot.</b> The live view: ECG trace, RR-interval trend, heart rate, RMSSD, SDNN and signal quality, over USB, 2 Dec 2026.</figcaption></figure>
+<h4>Test flow</h4>
+<svg class="dia flow" viewBox="0 0 520 710" role="img" aria-label="Test flow: enter subject, pre-test checks, guided test, record ECG, find beats, quality check, compute and grade, heartbeat ID, save and show">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#000;stroke:none"/></marker></defs>
+  <rect class="end" x="160" y="10" width="200" height="40" rx="20"/><text x="260" y="35" text-anchor="middle">Enter person and age</text>
+  <line x1="260" y1="50" x2="260" y2="78" marker-end="url(#a)"/>
+  <polygon points="260,80 360,122 260,164 160,122"/><text x="260" y="118" text-anchor="middle">Pre-test checks</text><text class="small" x="260" y="134" text-anchor="middle">pass?</text>
+  <text class="small" x="375" y="119">device, name, age</text>
+  <path d="M160 122H70V30H158" marker-end="url(#a)"/><text class="small" x="76" y="116">no: fix</text>
+  <line x1="260" y1="164" x2="260" y2="192" marker-end="url(#a)"/><text class="small" x="268" y="182">yes</text>
+  <rect x="160" y="194" width="200" height="44"/><text x="260" y="213" text-anchor="middle">Guided test</text><text class="small" x="260" y="229" text-anchor="middle">timed phases and prompts</text>
+  <line x1="260" y1="238" x2="260" y2="262" marker-end="url(#a)"/>
+  <rect x="160" y="264" width="200" height="44"/><text x="260" y="283" text-anchor="middle">Record ECG</text><text class="small" x="260" y="299" text-anchor="middle">250 Hz, saved to CSV</text>
+  <line x1="260" y1="308" x2="260" y2="332" marker-end="url(#a)"/>
+  <rect x="160" y="334" width="200" height="44"/><text x="260" y="353" text-anchor="middle">Find beats</text><text class="small" x="260" y="369" text-anchor="middle">remove hum, time every beat</text>
+  <line x1="260" y1="378" x2="260" y2="400" marker-end="url(#a)"/>
+  <polygon points="260,402 360,444 260,486 160,444"/><text x="260" y="440" text-anchor="middle">Quality OK?</text><text class="small" x="260" y="456" text-anchor="middle">≥ 12 beats, ≤ 10 % rejected</text>
+  <path d="M360 444H420V216H362" marker-end="url(#a)"/><text class="small" x="366" y="462">no: not graded,</text><text class="small" x="366" y="476">repeat test</text>
+  <line x1="260" y1="486" x2="260" y2="514" marker-end="url(#a)"/><text class="small" x="268" y="504">yes</text>
+  <rect x="160" y="516" width="200" height="44"/><text x="260" y="535" text-anchor="middle">Compute metric and grade</text><text class="small" x="260" y="551" text-anchor="middle">limits → nerve-damage class</text>
+  <line x1="260" y1="560" x2="260" y2="584" marker-end="url(#a)"/>
+  <rect x="160" y="586" width="200" height="44"/><text x="260" y="605" text-anchor="middle">Heartbeat ID</text><text class="small" x="260" y="621" text-anchor="middle">identify, enrol if new</text>
+  <line x1="260" y1="630" x2="260" y2="654" marker-end="url(#a)"/>
+  <rect class="end" x="160" y="656" width="200" height="44" rx="22"/><text x="260" y="675" text-anchor="middle">Save and show result</text><text class="small" x="260" y="691" text-anchor="middle">results table, next test</text>
+</svg>
+<figcaption style="text-align:center"><b>Figure 3.3.</b> Flow of one guided test in the platform.</figcaption>
+<figure><img src="img/shot_ids.jpg" alt="Test bench and heartbeat ID view"><figcaption><b>Figure 3.4. Real data, screenshot (2 Dec 2026).</b> Left: the test bench with the person recognised live, all pre-test checks green and the last grade per test. Right: the heartbeat ID view with each enrolled template and every identification listed.</figcaption></figure>
+
+<h3>3.5 Test Protocols</h3>
+<div class="tblock">
+<div class="tcap"><b>Table 3.3.</b> The three guided tests.</div>
+<table>
+  <tr><th>Test</th><th>Person does</th><th>Healthy nerves should</th><th>Number measured</th></tr>
+  <tr><td>Deep breathing, 1 min 40 s</td><td>6 slow breaths, 5 s in / 5 s out, following an on-screen guide</td><td>Raise the rate on each breath in, lower it on each breath out</td><td>Average rise-and-fall of heart rate per breath, bpm</td></tr>
+  <tr><td>Lying to standing, 2 min</td><td>Lie still 60 s, stand up, stand still 60 s</td><td>Speed up to a peak near beat 15, slow down near beat 30</td><td>30:15 ratio = longest RR interval near beat 30 ÷ shortest near beat 15</td></tr>
+  <tr><td>Stress (extra), 6 min</td><td>Rest 2 min, mental sums 2 min, rest 2 min</td><td>Speed up during the sums</td><td>Heart rate during sums − at rest, bpm</td></tr>
+</table>
+</div>
+<p>The stress test is <b>not</b> one of the Ewing tests and not a nerve test; it was added to see whether the platform can detect a reaction to mental effort. Before any test the person rests 5 minutes and avoids coffee for 2 hours, because coffee, smoking, a meal, exercise, anxiety, poor sleep and some heart medicines all change the heart rate.</p>
+
+<h3>3.6 Grading Criteria and Nerve-Damage Class</h3>
+<div class="tblock">
+<div class="tcap"><b>Table 3.4.</b> Grading limits (Ewing's adult limits [1, 2]; stress limits are this project's own rule).</div>
+<table>
+  <tr><th>Test</th><th style="background:#cfe9dc">Normal</th><th style="background:#f6e3c3">Borderline</th><th style="background:#f6d0d2">Abnormal</th></tr>
+  <tr><td>Deep breathing</td><td>15 bpm or more</td><td>between 10 and 15</td><td>10 bpm or less</td></tr>
+  <tr><td>Lying to standing (30:15 ratio)</td><td>1.04 or more</td><td>between 1.00 and 1.04</td><td>1.00 or less</td></tr>
+  <tr><td>Stress (not a nerve test)</td><td>5 bpm or more (clear)</td><td>between 2 and 5 (weak)</td><td>2 bpm or less (none)</td></tr>
+</table>
+</div>
+<ul>
+  <li><b>Same limits for every age.</b> Healthy values fall with age, so a healthy older person can come out “borderline”. The age is saved with each result so that age-based limits can be added later.</li>
+  <li><b>Bad recordings are not graded:</b> fewer than 12 beats, or more than 10 % of beats rejected as noise.</li>
+</ul>
+<p>The person's <b>overall class</b> follows Ewing's grading (heart-rate part). Ewing defined it with three heart-rate tests; with two, “both abnormal” stands in for his “two or more abnormal”, so the class is an approximation.</p>
+<div class="scale">
+  <div style="background:#11875d">Normal<small>both tests normal (one borderline allowed)</small></div>
+  <div style="background:#c27400">Early damage<small>one abnormal, or both borderline</small></div>
+  <div style="background:#d23f45">Definite damage<small>both abnormal</small></div>
+  <div style="background:#7d1d22" class="na">Severe<small>+ blood-pressure drop on standing (needs a cuff)</small></div>
+</div>
+<ul>
+  <li><b>Normal:</b> the nerves speed up and slow down the heart as they should.</li>
+  <li><b>Early damage:</b> the first sign of nerve damage to the heart; the person usually feels nothing. Next step: repeat the tests and follow up.</li>
+  <li><b>Definite damage:</b> the heart no longer adjusts to breathing and posture; it can mean a fast fixed resting rate, tiring quickly, dizziness on standing and heart attacks without chest pain. It needs a doctor.</li>
+  <li><b>Severe:</b> definite damage plus a fall of systolic blood pressure on standing (20 mmHg or more within 3 minutes [5]; Ewing used 30). This needs a cuff, so this device cannot show it.</li>
+</ul>
+<p>Any “early” or “definite” result is a reason to see a doctor, not a diagnosis.</p>
+
+<h3>3.7 Heartbeat Identification Method</h3>
+<ol>
+  <li><b>Cut:</b> take each beat from 0.25 s before to 0.45 s after its R peak (P wave to end of T wave), after filtering.</li>
+  <li><b>Scale:</b> bring every beat to the same size, so only the shape counts (overall size changes with how well the electrodes stick).</li>
+  <li><b>Enrol:</b> on the person's first clean test, drop beats that look unlike the rest and average the others into their <b>template</b>. At least 30 beats are needed.</li>
+  <li><b>Match:</b> compare each new beat with every template. The <b>match score</b> runs from 1 (identical shape) to 0 (unrelated); the person's score is the median over the beats. A name is given at <b>0.90 or more</b>, otherwise “unknown”. This limit was set between the first author's lowest scores against his own template (about 0.89–0.90) and the second author's 0.76 against it.</li>
+  <li><b>Update:</b> when a graded test matches (0.85 or more), 30 % of the new shape is blended into the template, so it follows slow changes.</li>
+  <li><b>Live:</b> every 5 s the app checks the last 20 s of beats and shows the name after two equal answers.</li>
+</ol>
+</section>
+
+<!-- ============================== CHAPTER 4 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 4</small>Results</h2>
+
+<h3>4.1 Subjects and Recordings</h3>
+<p>Six people were recorded between 30 November and 7 December 2026: the two authors and four volunteers. The five people with graded tests were aged 18 to 27. Every recording was made with this device over USB, with the laptop on battery. One recording (OTHMAN, deep breathing) was too noisy to grade: 25 % of its beats were rejected, above the 10 % limit. The other 11 tests were graded (Table 4.1).</p>
+
+<h3>4.2 Signal Quality</h3>
+<p>After the 50 Hz notch filter, the P wave, QRS complex and T wave are visible on every beat (Figure 4.1), and RR intervals can be read directly from the trace. A graded test has at most 10 % of its beats rejected as noise (for example 6.6 % in Figure 4.4 and 10 % in the standing test); rejected beats mostly come from movement, such as standing up (Figure 4.2, right).</p>
+<figure><img src="img/real_ecg.png" alt="Real ECG strip"><figcaption><b>Figure 4.1. Real recording.</b> 4 s of ECG (salih, 30 Nov 2026) after filtering. P, QRS and T are visible on every beat; RR interval 692 ms = 87 bpm.</figcaption></figure>
+
+<h3>4.3 Ewing Test Results</h3>
+<div class="tblock">
+<div class="tcap"><b>Table 4.1.</b> All graded tests (real recordings, <code>data/lab_results.csv</code>).</div>
+<table>
+  <tr><th>Date</th><th>Person</th><th>Age</th><th>Test</th><th>Result</th><th>Grade</th></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>22</td><td>Deep breathing</td><td>28.2 bpm</td><td>Normal</td></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>22</td><td>Stress</td><td>+2.6 bpm</td><td>Weak</td></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>22</td><td>Deep breathing</td><td>26.3 bpm</td><td>Normal</td></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>22</td><td>Deep breathing</td><td>27.2 bpm</td><td>Normal</td></tr>
+  <tr><td>2 Dec</td><td>salih</td><td>22</td><td>Lying to standing</td><td>1.30</td><td>Normal</td></tr>
+  <tr><td>6 Dec</td><td>Steven</td><td>22</td><td>Deep breathing</td><td>30.3 bpm</td><td>Normal</td></tr>
+  <tr><td>6 Dec</td><td>Steven</td><td>22</td><td>Stress</td><td>+1.1 bpm</td><td>None</td></tr>
+  <tr><td>6 Dec</td><td>Jinx</td><td>18</td><td>Deep breathing</td><td>27.0 bpm</td><td>Normal</td></tr>
+  <tr><td>6 Dec</td><td>Jinx</td><td>18</td><td>Stress</td><td>−1.8 bpm</td><td>None</td></tr>
+  <tr><td>7 Dec</td><td>salam</td><td>21</td><td>Deep breathing</td><td>25.3 bpm</td><td>Normal</td></tr>
+  <tr><td>7 Dec</td><td>Abdulrahman</td><td>27</td><td>Deep breathing</td><td>26.6 bpm</td><td>Normal</td></tr>
+</table>
+</div>
+<p><b>Deep breathing.</b> All seven tests from five people were normal, between 25.3 and 30.3 bpm, well above the limit of 15 (Figure 4.3). In Figure 4.2 (left) the heart rate rises in every “breathe in” band and falls in every “breathe out” band, as expected from healthy vagal control. salih's three tests on the same day gave 26.3–28.2 bpm, a spread of 1.9 bpm.</p>
+<p><b>Lying to standing.</b> The one test (salih) gave a 30:15 ratio of 1.30 (shortest RR interval 598 ms near beat 15, longest 775 ms near beat 30), well above the limit of 1.04. The heart rate rose from 67 bpm lying to a peak of 100 bpm after standing.</p>
+<p><b>Stress.</b> The rise in heart rate during the mental sums was weak (+2.6 bpm) or absent (+1.1 and −1.8 bpm) in all three tests. The two volunteers started at a resting heart rate of about 103 bpm.</p>
+<figure><img src="img/real_tests.png" alt="Real heart-rate curves"><figcaption><b>Figure 4.2. Real recordings (salih).</b> Left, deep breathing: the rate rises in each blue “breathe in” band; 28.2 bpm swing. Right, lying to standing: the rate jumps after standing (red); ratio 1.30. The dips after standing are movement noise; the platform rejected those beats (10 %, the most allowed).</figcaption></figure>
+<svg class="dia" viewBox="0 0 668 270" role="img" aria-label="Deep-breathing result of every test: all between 25 and 31 bpm, above the normal limit of 15">
+  <line class="grid" x1="56" y1="220" x2="600" y2="220"/>
+  <text class="small" x="48" y="224" text-anchor="end">0</text>
+  <text class="small" x="48" y="166" text-anchor="end">10</text>
+  <text class="small" x="48" y="109" text-anchor="end">20</text>
+  <text class="small" x="48" y="52" text-anchor="end">30</text>
+  <line class="grid" x1="56" y1="163" x2="600" y2="163"/><line class="grid" x1="56" y1="106" x2="600" y2="106"/><line class="grid" x1="56" y1="49" x2="600" y2="49"/>
+  <text class="small" transform="translate(16 135) rotate(-90)" text-anchor="middle">heart-rate swing, bpm</text>
+  <rect class="bar" x="70" y="59" width="56" height="161"/><text class="small" x="98" y="53" text-anchor="middle">28.2</text><text class="small" x="98" y="238" text-anchor="middle">salih</text>
+  <rect class="bar" x="146" y="70" width="56" height="150"/><text class="small" x="174" y="64" text-anchor="middle">26.3</text><text class="small" x="174" y="238" text-anchor="middle">salih</text>
+  <rect class="bar" x="222" y="65" width="56" height="155"/><text class="small" x="250" y="59" text-anchor="middle">27.2</text><text class="small" x="250" y="238" text-anchor="middle">salih</text>
+  <rect class="bar" x="298" y="47" width="56" height="173"/><text class="small" x="326" y="41" text-anchor="middle">30.3</text><text class="small" x="326" y="238" text-anchor="middle">Steven</text>
+  <rect class="bar" x="374" y="66" width="56" height="154"/><text class="small" x="402" y="60" text-anchor="middle">27.0</text><text class="small" x="402" y="238" text-anchor="middle">Jinx</text>
+  <rect class="bar" x="450" y="75" width="56" height="145"/><text class="small" x="478" y="69" text-anchor="middle">25.3</text><text class="small" x="478" y="238" text-anchor="middle">salam</text>
+  <rect class="bar" x="526" y="68" width="56" height="152"/><text class="small" x="554" y="62" text-anchor="middle">26.6</text><text class="small" x="554" y="238" text-anchor="middle">Abdulrahman</text>
+  <line class="lim" x1="56" y1="134" x2="600" y2="134"/><text class="small" x="604" y="131" style="fill:#d23f45">normal</text><text class="small" x="604" y="144" style="fill:#d23f45">≥ 15</text>
+  <line class="lim" x1="56" y1="163" x2="600" y2="163" style="stroke:#c27400"/><text class="small" x="604" y="160" style="fill:#c27400">abnormal</text><text class="small" x="604" y="173" style="fill:#c27400">≤ 10</text>
+</svg>
+<figcaption style="text-align:center"><b>Figure 4.3. Real recordings.</b> Deep-breathing result of every test, with Ewing's limits.</figcaption>
+<figure class="mid"><img src="img/shot_result.jpg" alt="Result card"><figcaption><b>Figure 4.4. Real recording, screenshot.</b> A saved deep-breathing result as the platform shows it: grade, meaning, the heart-rate curve rebuilt from the recording, a plain explanation, and the two coloured scales (this test, and the person's overall class).</figcaption></figure>
+
+<h3>4.4 Heartbeat Identification Results</h3>
+<p><b>Two people.</b> With the first two people, the method separated them clearly (Figure 4.5): salih's own beats matched his template at 0.96, while OTHMAN's beats, with a taller, narrower QRS and almost no T wave, matched it at only 0.76.</p>
+<figure><img src="img/id_shapes.png" alt="Beat shapes of two people"><figcaption><b>Figure 4.5. Real recordings.</b> 462 of salih's beats laid over his template: match 0.96. OTHMAN's beats: 0.76 against salih's template, so “unknown”.</figcaption></figure>
+<p><b>Six people.</b> Every graded test is also an identification trial. Table 4.2 lists all ten.</p>
+<div class="tblock">
+<div class="tcap"><b>Table 4.2.</b> Every identification trial (real recordings, <code>data/id_trials.csv</code>). “Correct” means the person's own name, or “unknown” when they were not yet enrolled.</div>
+<table>
+  <tr><th>Date</th><th>Person</th><th>Enrolled?</th><th>App answered</th><th>Score</th><th>Correct</th></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>yes</td><td>unknown</td><td>0.954</td><td>no (limit was then 0.97)</td></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>yes</td><td>salih</td><td>0.978</td><td>yes</td></tr>
+  <tr><td>30 Nov</td><td>salih</td><td>yes</td><td>salih</td><td>0.974</td><td>yes</td></tr>
+  <tr><td>2 Dec</td><td>salih</td><td>yes</td><td>salih</td><td>0.909</td><td>yes</td></tr>
+  <tr><td>6 Dec</td><td>Steven</td><td>no</td><td>unknown</td><td>0.861</td><td>yes</td></tr>
+  <tr><td>6 Dec</td><td>Steven</td><td>yes</td><td>Steven</td><td>0.941</td><td>yes</td></tr>
+  <tr><td>6 Dec</td><td>Jinx</td><td>no</td><td>Steven</td><td>0.929</td><td><b>no</b></td></tr>
+  <tr><td>6 Dec</td><td>Jinx</td><td>yes</td><td>Jinx</td><td>0.983</td><td>yes</td></tr>
+  <tr><td>7 Dec</td><td>salam</td><td>no</td><td>unknown</td><td>0.875</td><td>yes</td></tr>
+  <tr><td>7 Dec</td><td>Abdulrahman</td><td>no</td><td>salam</td><td>0.958</td><td><b>no</b></td></tr>
+</table>
+</div>
+<ul>
+  <li><b>Enrolled people:</b> recognised in 5 of 6 tests (salih 3 of 4, Steven 1 of 1, Jinx 1 of 1). The one miss was under the first limit of 0.97, which is why the limit was lowered to 0.90.</li>
+  <li><b>New people:</b> correctly “unknown” in 2 of 4 tests. Jinx was named as Steven (0.929) and Abdulrahman as salam (0.958): another person's beats scored above the 0.90 limit, and Abdulrahman's 0.958 against salam is higher than salih's 0.909 against himself.</li>
+</ul>
+<figure class="mid"><img src="img/shot_iddlg.jpg" alt="Heartbeat ID dialog"><figcaption><b>Figure 4.6. Real recording, screenshot.</b> The ID window: template (solid) vs the live average beat (dashed), live match 0.95 (0.90 needed), and the template's facts.</figcaption></figure>
+<p><b>Time to identify.</b> A single beat is noisy, so 5 % of salih's single beats score below 0.85 although his typical score is 0.96. The median of several beats is steady (Figure 4.7): with about 24 beats (≈ 20 s, what the live check uses) his score was always above 0.90. Including a few seconds for the signal to settle and the second, confirming check, a known person is recognised about 30–35 s after the electrodes go on.</p>
+<figure><img src="img/id_time.png" alt="Match score versus beats"><figcaption><b>Figure 4.7. Real recordings (first two people).</b> Match score vs the number of beats used for one decision (shaded: 90 % of decisions fall inside). 1–4 beats: salih sometimes under 0.90; about 24 beats: always above 0.90. OTHMAN stays near 0.76.</figcaption></figure>
+</section>
+
+<!-- ============================== CHAPTER 5 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 5</small>Discussion</h2>
+
+<h3>5.1 Interpretation of the Results</h3>
+<p><b>Ewing tests.</b> All graded Ewing tests were normal, which is what is expected from healthy young adults aged 18 to 27, and the values sit well inside the normal range (25–30 bpm against a limit of 15; 1.30 against 1.04). The heart-rate curves show the expected pattern breath by breath and after standing. This shows that the device times beats accurately enough for these tests to reach normal values. It does not show that the device would detect damage, because no person with nerve damage was tested.</p>
+<p><b>Stress test.</b> No clear stress response was found. This should not be read as a finding: the platform recorded only 2, 0 and 0 correct answers out of 15 sums, so the mental task was probably not done as designed, and the two volunteers' resting heart rates of about 103 bpm suggest they were not fully rested. The test should be repeated with the sums done properly.</p>
+<p><b>Heartbeat identification.</b> With two people the shapes were clearly different (0.96 vs 0.76), but with six people two of the four new people scored above 0.90 against someone else. The 0.90 limit was chosen from only two people and does not separate six. Raising it would also reject some of the correct matches (salih scored 0.909 against himself). So the method works as a suggestion that a person confirms, not as a reliable automatic label. A single lead carries limited shape information; more people, recordings on different days, and better shape features are needed before an accuracy figure can be given. It is not a security check and was not tested against someone trying to fool it.</p>
+
+<h3>5.2 Affordability for Low-Resource Settings</h3>
+<p>The device uses one sensor module and one microcontroller. This is a design choice, not a shortcut: in the settings described in Section 1.1, what limits testing is the price, availability and upkeep of equipment, not its technical ceiling. Table 5.1 compares what a clinic could buy to run the two Ewing heart-rate tests, Table 5.2 gives the cost of this device, and Figure 5.1 puts the prices against the yearly health budget per person.</p>
+<div class="tblock">
+<div class="tcap"><b>Table 5.1.</b> Options for running the Ewing heart-rate tests. Prices are list or catalogue prices found in December 2026, without shipping or import duty.</div>
+<table>
+  <tr><th>Option</th><th>Price</th><th>Runs the Ewing heart-rate tests?</th></tr>
+  <tr><td><b>This project</b> (Table 5.2)</td><td><b>≈ US$18</b> + a laptop</td><td>Yes: guided, quality-checked and graded; free open-source software</td></tr>
+  <tr><td>Consumer single-lead ECG (AliveCor KardiaMobile) [13]</td><td>≈ US$79</td><td>No: 30-second rhythm strips on a smartphone</td></tr>
+  <tr><td>Portable 12-lead ECG with printer, UNICEF Supply Catalogue [14]</td><td>US$707</td><td>No: records the ECG; staff must time and grade the tests by hand</td></tr>
+  <tr><td>Dedicated Ewing test system with ECG module [15]</td><td>€7,300 before VAT</td><td>Yes</td></tr>
+</table>
+</div>
+<figure><img src="img/cost.png" alt="Bar chart of prices on a log scale: this project US$18, KardiaMobile US$79, UNICEF 12-lead ECG US$707, Ewing test system 7,300 euros, with a line at US$43 for yearly health spending per person in low-income countries"><figcaption><b>Figure 5.1.</b> Prices of the options in Table 5.1 on a log scale. The dashed line is total health spending per person per year in low-income countries, about US$43 [12]. The device costs 0.4 years of that budget, or 6 days at the international poverty line of US$3.00 a day [16]; the Ewing system costs the yearly health spending of about 170 people.</figcaption></figure>
+<div class="tblock">
+<div class="tcap"><b>Table 5.2.</b> Cost of this device. Paid: our receipts in Mosul (US$1 ≈ 1,310 IQD). Online: range of single-unit listings, before shipping [17].</div>
+<table>
+  <tr><th>Part</th><th>Paid (IQD)</th><th>Online (US$)</th></tr>
+  <tr><td>AD8232 amplifier with 3-lead cable</td><td>8,000</td><td>4.30–6.85</td></tr>
+  <tr><td>NodeMCU ESP8266 board</td><td>6,000</td><td>1.84–6.79</td></tr>
+  <tr><td>Electrodes</td><td>5,000 (reusable stickers)</td><td>0.48–0.72 per set of three</td></tr>
+  <tr><td>Wires, electrode prongs, breadboard</td><td>3,000</td><td>≈ 2.30</td></tr>
+  <tr><td>Micro-USB cable</td><td>2,000</td><td>≈ 1.50</td></tr>
+  <tr><th>Total (USB, laptop on battery)</th><th>24,000 IQD (≈ US$18)</th><th>≈ US$10–18</th></tr>
+  <tr><td>Optional Bluetooth module (HC-05 or HM-10)</td><td>7,000</td><td>–</td></tr>
+</table>
+</div>
+<p>The same AD8232 module is sold in Nigeria (₦12,900–25,000) and Kenya (KSh 1,353, imported) [17], so the parts can be bought locally in the regions that need them. The running cost of a test is three disposable electrodes, about US$0.50–0.70, or almost nothing with reusable stickers.</p>
+<div class="tblock">
+<div class="tcap"><b>Table 5.3.</b> Why the simple design is the strength: constraints of low-resource settings and the design choice that answers each.</div>
+<table>
+  <tr><th>Constraint</th><th>Design choice</th></tr>
+  <tr><td>Health budgets of tens of dollars per person per year [12]</td><td>Two mass-market modules, ≈ US$18 in total</td></tr>
+  <tr><td>Over a third of equipment out of service, often for lack of parts or service [11]</td><td>Every part is a standard module sold worldwide; a broken part costs a few dollars and is swapped in minutes, with no service contract</td></tr>
+  <tr><td>Few specialists to time and grade the tests</td><td>The software guides the person, rejects noisy recordings and grades against Ewing's limits automatically</td></tr>
+  <tr><td>Unreliable mains power; an amplifier with no isolation</td><td>Battery only: laptop on battery, or the board on a USB power bank over Bluetooth</td></tr>
+  <tr><td>No internet in many clinics</td><td>Runs fully offline; the ESP8266's Wi-Fi is switched off</td></tr>
+  <tr><td>Local languages and locally measured normal values</td><td>Open source (MIT licence): text, limits and tests can be changed and shared</td></tr>
+  <tr><td>Devices that cannot be copied or repaired locally</td><td>3D build guide and one-click software package (Section 6.2)</td></tr>
+</table>
+</div>
+<p>The complexity of the project is therefore in the system, not in the parts count: real-time sampling and streaming, filtering, beat detection with sub-sample timing, guided test protocols, quality rules, grading, heartbeat identification and the browser platform. Keeping the hardware minimal is what makes the whole system cheap to buy, repair and copy. The full analysis, with every price and source, is in <code>docs/affordability_report.md</code>.</p>
+
+<h3>5.3 Limitations</h3>
+<ul>
+  <li><b>No clinical validation:</b> the device has not been recorded side by side with a hospital ECG, so its beat-timing accuracy is not yet measured.</li>
+  <li><b>Young subjects only:</b> five graded people aged 18 to 27; no patients, so the system's ability to detect damage is untested.</li>
+  <li><b>Few tests:</b> only one lying-to-standing test, and the stress tests were not done as designed.</li>
+  <li><b>Two of three heart-rate tests:</b> without Valsalva, the overall class is an approximation of Ewing's.</li>
+  <li><b>Same limits for every age:</b> may grade healthy older people as borderline.</li>
+  <li><b>Identification:</b> the 0.90 limit does not separate six people (Section 5.1).</li>
+  <li><b>Not a medical device:</b> results are not a diagnosis, and use on patients would need validation and regulatory approval.</li>
+  <li><b>Cost figures:</b> single listings from December 2026, without shipping or import duty; the comparison covers only the two Ewing heart-rate tests (a 12-lead ECG does much more), and a laptop is assumed.</li>
+</ul>
+</section>
+
+<!-- ============================== CHAPTER 6 ============================== -->
+<section class="chapter">
+<h2><small>Chapter 6</small>Conclusion and Future Work</h2>
+
+<h3>6.1 Conclusion</h3>
+<p>This project built a single-lead ECG for 24,000 IQD (about US$18) from an AD8232 amplifier and an ESP8266 board, and a browser platform that guides, records, quality-checks and grades two of Ewing's heart-rate tests. Against the objectives in Section 1.3:</p>
+<ol>
+  <li><b>Signal:</b> achieved. The recordings show P, QRS and T on every beat and allow every beat to be timed.</li>
+  <li><b>Platform:</b> achieved. The deep-breathing and lying-to-standing tests are guided, checked and graded with Ewing's limits, and the person's overall class is shown.</li>
+  <li><b>Identification:</b> partly achieved. It recognised enrolled people in 5 of 6 tests, but wrongly named 2 of 4 new people.</li>
+  <li><b>Real tests:</b> achieved on five people with graded tests. All graded Ewing tests were normal, as expected.</li>
+  <li><b>Affordability and sharing:</b> achieved in part. The device costs about US$18, under half of one person's yearly health spending in a low-income country and 1/400 of a dedicated Ewing system (Section 5.2). An interactive build guide and the whole open-source software package are published (Section 6.2), and the package was checked from a fresh download, but nobody outside the team has built the device from the guide yet.</li>
+</ol>
+<p>The answer to the problem statement is therefore a qualified yes: a very low-cost ECG can run the ECG-based Ewing tests and reach the expected normal values on young adults. Whether it detects nerve damage, and how its accuracy compares with a hospital ECG, are still open.</p>
+
+<h3>6.2 Sharing the System: Build Guide and Software Package</h3>
+<p>So that other students and researchers can rebuild the device and repeat the tests, the project publishes an interactive build guide at <b>https://ecg-rbd-guide.web.app</b> (Firebase Hosting; free, no account needed). The page is one HTML file that draws a 3D model of the device in the browser (Three.js). As the reader scrolls through 12 steps, the parts move into place, each jumper wire is drawn from pin to pin, and labels fixed to the pins follow the model; the reader can also drag to turn it. The steps follow Section 3.2 and the firmware settings: the parts list, the NodeMCU pins, the AD8232, the power wires (3.3V to 3V, GND to G), the signal wire (OUTPUT to A0), the optional leads-off and Bluetooth wires, electrode placement, the battery-only safety rule, flashing the firmware, and running the monitor platform (Figure 6.1). The header pins are drawn pointing up so that every connection can be seen; the page says so.</p>
+<p>The last step offers the software package as one download, <code>ecg-rbd-monitor.zip</code> (about 5 MB): the firmware, the Python platform and analysis code, the 20 automated tests, the <code>Makefile</code>, the README, this report and the model results, under the MIT licence. The volunteers' recordings are not included, because they are personal health data. The page shows the file's SHA-256 fingerprint so that a download can be checked, and links to the public source repository. <code>make site</code> builds the package from the current code and <code>make deploy</code> publishes the website, so the two cannot drift apart.</p>
+<p><b>Check.</b> The downloaded package was unzipped into an empty folder; there, <code>make test</code> passed all 20 tests and <code>make compile</code> built the firmware without errors. This shows that the package is complete. Whether the guide is easy to follow can only be shown by someone outside the team building a device from it, which has not been done yet.</p>
+<div class="pair">
+<figure style="flex:3.4"><img src="img/build_guide.jpg" alt="Four steps of the build guide website"><figcaption><b>Figure 6.1. The build guide website, screenshots.</b> Top: step 4, the power wires drawn between the highlighted pins; step 8, the electrodes. Bottom: step 11, the monitor platform on the model laptop (its screen shows the real recording of Figure 3.2); step 12, the software package download.</figcaption></figure>
+<figure style="flex:1"><img src="img/guide_qr.png" alt="QR code for https://ecg-rbd-guide.web.app" style="border:0"><figcaption><b>Figure 6.2.</b> Scan to open the build guide.</figcaption></figure>
+</div>
+
+<h3>6.3 Future Work</h3>
+<ol>
+  <li><b>Validate against a hospital ECG:</b> record both at the same time on the same person and compare every RR interval and test result.</li>
+  <li><b>Add a blood-pressure cuff</b> for Ewing's two remaining tests (Table 6.1). These test the accelerator (sympathetic) nerves, while the heart-rate tests mainly test the brake (vagus), and they make the “severe” class possible.</li>
+  <li><b>Age-based normal limits</b> instead of one adult limit.</li>
+  <li><b>More people for identification,</b> recorded on several days, to choose a better limit or better shape features and to give a real accuracy figure.</li>
+  <li><b>Repeat the stress test</b> with the mental task done as designed.</li>
+</ol>
+<div class="tblock">
+<div class="tcap"><b>Table 6.1.</b> Ewing's blood-pressure tests and their limits [1, 2].</div>
+<table>
+  <tr><th>Test</th><th>Person does</th><th>Measured</th><th style="background:#cfe9dc">Normal</th><th style="background:#f6e3c3">Borderline</th><th style="background:#f6d0d2">Abnormal</th></tr>
+  <tr><td>Blood pressure on standing</td><td>Lie down, then stand up</td><td>Fall in systolic BP</td><td>10 mmHg or less</td><td>11–29</td><td>30 mmHg or more</td></tr>
+  <tr><td>Sustained handgrip</td><td>Squeeze a grip meter at 30 % of maximum for up to 5 min</td><td>Rise in diastolic BP</td><td>16 mmHg or more</td><td>11–15</td><td>10 mmHg or less</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================== REFERENCES ============================== -->
+<section class="chapter">
+<h2>References</h2>
+<ol class="refs">
+  <li>Ewing DJ, Clarke BF. Diagnosis and management of diabetic autonomic neuropathy. <i>BMJ</i> 1982;285:916–918.</li>
+  <li>Ewing DJ, Martyn CN, Young RJ, Clarke BF. The value of cardiovascular autonomic function tests: 10 years experience in diabetes. <i>Diabetes Care</i> 1985;8:491–498.</li>
+  <li>Spallone V, et al. Cardiovascular autonomic neuropathy in diabetes: clinical impact, assessment, diagnosis, and management. <i>Diabetes Metab Res Rev</i> 2011;27:639–653.</li>
+  <li>Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology. Heart rate variability: standards of measurement, physiological interpretation and clinical use. <i>Circulation</i> 1996;93:1043–1065.</li>
+  <li>Freeman R, et al. Consensus statement on the definition of orthostatic hypotension, neurally mediated syncope and the postural tachycardia syndrome. <i>Clin Auton Res</i> 2011;21:69–72.</li>
+  <li>Biel L, Pettersson O, Philipson L, Wide P. ECG analysis: a new approach in human identification. <i>IEEE Trans Instrum Meas</i> 2001;50:808–812.</li>
+  <li>Analog Devices. AD8232: Single-lead, heart rate monitor front end. Data sheet.</li>
+  <li>Migisha R, Agaba DC, Katamba G, et al. Prevalence and correlates of cardiovascular autonomic neuropathy among patients with diabetes in Uganda: a hospital-based cross-sectional study. <i>Global Heart</i> 2020;15(1). doi:10.5334/gh.765</li>
+  <li>International Diabetes Federation. <i>IDF Diabetes Atlas</i>, 11th ed. Brussels: IDF; 2025. Africa region.</li>
+  <li>Doku A, Tuglo LS, Chilunga F, Edzeame J, Peters RJG, Agyemang C. A multilevel and multicenter assessment of health care system capacity to manage cardiovascular diseases in Africa: a baseline study of the Ghana Heart Initiative. <i>BMC Cardiovasc Disord</i> 2023;23:421.</li>
+  <li>Perry L, Malkin R. Effectiveness of medical equipment donations to improve health systems: how much medical equipment is broken in the developing world? <i>Med Biol Eng Comput</i> 2011;49:719–722.</li>
+  <li>World Health Organization. <i>Global spending on health: emerging from the pandemic.</i> Geneva: WHO; 2024.</li>
+  <li>AliveCor. KardiaMobile, US online store, US$79. store.alivecor.com, accessed December 2026.</li>
+  <li>UNICEF Supply Catalogue. Electrocardiograph, portable, 12-lead, with printer (S0002062), indicative price US$707. supply.unicef.org, accessed December 2026.</li>
+  <li>Medica100. Ewing tester, measurer and analyzer system with ECG module, adult version (code 01802), €7,300 excl. VAT. medica100.com, accessed December 2026.</li>
+  <li>World Bank. June 2025 update to global poverty lines. Factsheet, 5 June 2025.</li>
+  <li>This project. <i>Affordability report</i> (docs/affordability_report.md): online part listings (eBay, McKesson electrodes, Jumia Nigeria, Microscale, Nairomarket Kenya), December 2026.</li>
+</ol>
+<h3>Figure sources</h3>
+<p style="font-size:13px">Figures 2.1–2.4 are from Wikimedia Commons: “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0. All other figures, graphs and screenshots are from this project's own recordings.</p>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section class="chapter">
+<h2><small>Appendix A</small>Running the System</h2>
+<p>All commands are in the project's <code>Makefile</code> and run from the project folder. The source code, wiring and settings are described in <code>README.md</code>.</p>
+<div class="tblock">
+<div class="tcap"><b>Table A.1.</b> Main commands.</div>
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>make setup</code></td><td>Install the ESP8266 board support and the Python packages</td></tr>
+  <tr><td><code>make ports</code></td><td>List connected boards and their serial ports</td></tr>
+  <tr><td><code>make flash PORT=…</code></td><td>Compile the firmware and upload it to the board</td></tr>
+  <tr><td><code>make gui PORT=…</code></td><td>Start the monitor platform with the board and open it in the browser</td></tr>
+  <tr><td><code>make gui-mock</code></td><td>Start the platform with a synthetic ECG, for trying it without a board (never used for results)</td></tr>
+  <tr><td><code>make test</code></td><td>Run the automated tests of the signal pipeline</td></tr>
+  <tr><td><code>make site</code></td><td>Build the build-guide website and the software package (<code>site/</code>)</td></tr>
+  <tr><td><code>make deploy</code></td><td>Build the website and publish it with Firebase Hosting</td></tr>
+</table>
+</div>
+<p>The same steps, with a 3D wiring model, are on the build guide website, <b>https://ecg-rbd-guide.web.app</b> (Section 6.2), which also offers the whole software package as one download.</p>
+<p><b>Before recording a person:</b> unplug the laptop charger, place the electrodes on the right arm, left arm and right leg, let the person rest for 5 minutes, then choose a test on the test bench and follow the on-screen guide.</p>
+</section>
+
+</main>
+</body>
+</html>
