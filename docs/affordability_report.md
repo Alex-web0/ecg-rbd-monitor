@@ -36,7 +36,6 @@ Two of the five tests in the Ugandan study, deep breathing and the heart-rate re
 | Wires, electrode prongs, breadboard | 3,000 | ≈ 2.30 (our price) | – |
 | Micro-USB cable | 2,000 | ≈ 1.50 (our price) | – |
 | **Total** | **24,000 ≈ US$18** | **≈ US$10–18** | |
-| Bluetooth module (optional) | 7,000 | – | – |
 
 **Per test:** three disposable electrodes cost about US$0.48–0.72. Our reusable stickers bring that close to zero.
 **Local availability in Africa (examples):** the AD8232 module is listed at ₦12,900–25,000 in Nigeria [12] and KSh 1,353 in Kenya (imported) [13].
@@ -67,7 +66,7 @@ Two of the five tests in the Ugandan study, deep breathing and the heart-rate re
 | Equipment budgets of tens of dollars per person | Two mass-market modules, ≈ US$18 in total |
 | 38 % of equipment out of service, often for lack of parts or service [7] | Every part is a standard hobby module sold worldwide; a broken part costs a few dollars and is swapped in minutes, with no service contract |
 | Few specialists to time and grade the tests | The software guides the patient, rejects noisy recordings and grades against Ewing's limits automatically |
-| Unreliable mains power and an amplifier with no isolation | Battery only: laptop on battery, optionally the board on a USB power bank over Bluetooth |
+| Unreliable mains power and an amplifier with no isolation | Battery only: the laptop runs on battery with its charger unplugged and powers the board over USB |
 | No internet in many clinics | Runs fully offline; the ESP8266's Wi-Fi is switched off |
 | Local languages and locally measured normal values | Open source (MIT): text, thresholds and tests can be changed and redistributed |
 | Hard to reproduce someone else's device | 3D build guide and one-click software package: https://ecg-rbd-guide.web.app |
@@ -92,7 +91,7 @@ The AD8232 already has what one lead needs: 80 dB common-mode rejection up to 60
 | Part | Specification | Why | Price |
 |---|---|---|---|
 | Olimex SHIELD-EKG-EMG-PRO [21] | shielded, ≈ 80 cm, silicone rubber, 3.5 mm jack, 3 snap leads (left, right, driven right leg) | reach for the lying and standing tests without extra hum; kit cables are typically 60 cm [23] | €10.00 (≈ US$12) |
-| OKW SOFT-CASE L [22] | 117 × 73 × 24 mm outside, ABS (UL 94 HB), battery compartment, IP 54 possible | closes the open breadboard: no touchable pins, no loose wires, room for a battery | from about €17 (≈ US$20) |
+| OKW SOFT-CASE L [22] | 117 × 73 × 24 mm outside, ABS (UL 94 HB), IP 54 possible | closes the open breadboard: no touchable pins, no loose wires | from about €17 (≈ US$20) |
 
 With both, the device costs about US$50, still below the US$79 KardiaMobile. Olimex does not publish the jack's tip/ring/sleeve mapping, so check it with a multimeter first, and check the case's inside size against the boards (XL, 150 × 92 × 28 mm, is the fallback). A case does not make a device medical grade: that needs the finished device tested to IEC 60601-1.
 

@@ -71,6 +71,10 @@
   .cover .who { font: 400 21px/1.5 Helvetica, sans-serif; margin-top: 14mm; }
   .cover .who b { display: block; font-family: Georgia, serif; font-size: 20px; }
   .cover .who + .who { margin-top: 8mm; }
+  .cover .web { margin-top: auto; display: flex; align-items: center; gap: 12px; text-align: left; font: 400 13px/1.45 Helvetica, Arial, sans-serif; color: #333; }
+  .cover .web img { width: 26mm; height: 26mm; }
+  .cover .web b { display: block; font-size: 14px; color: #000; }
+  .cover .web + .date { margin-top: 8mm; }
   .cover .date { margin-top: auto; font-size: 14px; color: #444; }
   @media print { main { padding: 0; max-width: none; } body { font-size: 12.5px; } }
   @page { size: A4; margin: 18mm 17mm 20mm; }
@@ -89,6 +93,7 @@
   <div class="inst">University Of Mosul<br>College Of Engineering<br>Department Of Computer Engineering</div>
   <div class="who"><b>Done By:</b>Saleh Waleed Saleh<br>Othman Mahmood</div>
   <div class="who"><b>Supervised By:</b>Dr. Basman Mahmood<br>Real-Time Systems Lab</div>
+  <div class="web"><img src="img/guide_qr.png" alt="QR code for https://ecg-rbd-guide.web.app"><div><b>Build guide and software package</b>https://ecg-rbd-guide.web.app<br>Scan to build the device and download the software</div></div>
   <div class="date">December 2026</div>
 </section>
 
@@ -96,7 +101,7 @@
 <section class="front">
 <h2>Abstract</h2>
 <p>Damage to the nerves that control the heart (cardiac autonomic neuropathy) is common in diabetes and with ageing, and usually gives no symptoms until it is advanced. The standard bedside check is the Ewing battery of tests, two of which need only an electrocardiogram (ECG). Dedicated hospital systems for these tests are expensive, and they are scarcest where diabetes is growing fastest: in a Ugandan diabetes clinic half of the patients had this damage, while in Greater Accra, Ghana, no primary health facility had an ECG at all.</p>
-<p>This project built a single-lead ECG from an AD8232 amplifier board and a NodeMCU ESP8266 microcontroller (250 samples per second, 24,000 IQD, about US$18), and a browser-based platform that guides, records, quality-checks and grades two of Ewing's heart-rate tests: deep breathing and lying to standing. An extra mental-stress test was added. Each recording is also labelled with the person tested by matching the shape of their heartbeat against stored templates (heartbeat identification). The hardware is deliberately minimal: two mass-market modules that can be bought, replaced and repaired almost anywhere, under half of one person's yearly health spending in a low-income country (about US$43). The engineering is in open-source software (MIT licence) that anyone can adapt, published with a 3D build guide and a one-click software package.</p>
+<p>This project built a single-lead ECG from an AD8232 amplifier board and a NodeMCU ESP8266 microcontroller (250 samples per second, 24,000 IQD, about US$18), and a browser-based platform that guides, records, quality-checks and grades two of Ewing's heart-rate tests: deep breathing and lying to standing. An extra mental-stress test was added. Each recording is also labelled with the person tested by matching the shape of their heartbeat against stored templates (heartbeat identification). The hardware is deliberately minimal: two mass-market modules that can be bought, replaced and repaired almost anywhere, under half of one person's yearly health spending in a low-income country (about US$43). The engineering is in open-source software (MIT licence) that anyone can adapt, published with a 3D build guide and a one-click software package at <b>https://ecg-rbd-guide.web.app</b> (Section 6.2).</p>
 <p>Six people were recorded; five of them, aged 18 to 27, completed graded tests. All seven deep-breathing tests were normal (25.3 to 30.3 beats per minute, normal is 15 or more) and the one lying-to-standing test was normal (30:15 ratio 1.30, normal is 1.04 or more), as expected for healthy young adults. Stress responses were weak or absent. Heartbeat identification recognised enrolled people in 5 of 6 tests but wrongly named 2 of 4 people who were not yet enrolled, so the match limit chosen from the first two people does not hold for five. The device has not yet been compared with a hospital ECG. That comparison, a blood-pressure cuff for Ewing's remaining tests, and more volunteers are the next steps.</p>
 <p class="kw"><b>Keywords:</b> electrocardiogram, autonomic neuropathy, Ewing tests, heart-rate variability, AD8232, ESP8266, ECG biometrics, low-resource settings, open-source medical hardware.</p>
 <div class="note">“Real recording” in this report means this device on a real person; no simulated data is shown as a result. People are named as they were entered in the app: <b>salih</b> = Saleh Waleed Saleh and <b>OTHMAN</b> = Othman Mahmood (the authors); Steven, Jinx, salam and Abdulrahman are volunteers. This is a student research prototype, not a medical device, and its results are not a diagnosis.</div>
@@ -152,7 +157,6 @@
 <h2>List of Abbreviations</h2>
 <table class="abbr">
   <tr><td>ADC</td><td>Analogue-to-digital converter</td></tr>
-  <tr><td>BLE</td><td>Bluetooth Low Energy</td></tr>
   <tr><td>BP</td><td>Blood pressure</td></tr>
   <tr><td>bpm</td><td>Beats per minute</td></tr>
   <tr><td>CAN</td><td>Cardiac autonomic neuropathy (damage to the heart's nerves)</td></tr>
@@ -269,7 +273,7 @@
 <h2><small>Chapter 3</small>System Design and Methodology</h2>
 
 <h3>3.1 System Overview</h3>
-<p>The system has five stages (Figure 3.1). Three electrodes pick up the 1 mV heart signal; the AD8232 board amplifies and filters it; the ESP8266 board turns it into numbers 250 times a second and sends them over USB (or Bluetooth); and the platform on a laptop finds every beat, runs the tests, grades them and identifies the person.</p>
+<p>The system has five stages (Figure 3.1). Three electrodes pick up the 1 mV heart signal; the AD8232 board amplifies and filters it; the ESP8266 board turns it into numbers 250 times a second and sends them to a laptop over USB; and the platform on a laptop finds every beat, runs the tests, grades them and identifies the person.</p>
 <svg class="dia" viewBox="0 0 712 96" role="img" aria-label="System block diagram">
   <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:#000;stroke:none"/></marker></defs>
   <rect x="4" y="14" width="120" height="66" rx="6"/><text x="64" y="40" text-anchor="middle">Electrodes</text><text class="small" x="64" y="58" text-anchor="middle">RA, LA, RL · 1 mV</text>
@@ -278,7 +282,7 @@
   <line x1="270" y1="47" x2="294" y2="47" marker-end="url(#b)"/>
   <rect x="296" y="14" width="120" height="66" rx="6"/><text x="356" y="40" text-anchor="middle">ESP8266</text><text class="small" x="356" y="58" text-anchor="middle">A0, 10-bit, 250 Hz</text>
   <line x1="416" y1="47" x2="440" y2="47" marker-end="url(#b)"/>
-  <rect x="442" y="14" width="120" height="66" rx="6"/><text x="502" y="40" text-anchor="middle">USB / Bluetooth</text><text class="small" x="502" y="58" text-anchor="middle">115,200 baud</text>
+  <rect x="442" y="14" width="120" height="66" rx="6"/><text x="502" y="40" text-anchor="middle">USB serial</text><text class="small" x="502" y="58" text-anchor="middle">115,200 baud</text>
   <line x1="562" y1="47" x2="586" y2="47" marker-end="url(#b)"/>
   <rect class="end" x="588" y="14" width="120" height="66" rx="6"/><text x="648" y="40" text-anchor="middle">Platform</text><text class="small" x="648" y="58" text-anchor="middle">laptop, on battery</text>
 </svg>
@@ -286,7 +290,7 @@
 
 <h3>3.2 Hardware</h3>
 <p><b>Amplifier.</b> The AD8232 is a single-lead heart-monitor front end [7]. Its instrumentation amplifier has a fixed gain of 100 and the board's output stage adds a gain of 11, about 1,100 in total, so 1 mV at the skin becomes about 1.1 V, which fits the 0–3.3 V input of the ESP8266 board. It blocks the steady (DC) voltage of the electrode–skin contact, keeps roughly 0.5–40 Hz, and drives the right-leg electrode to cancel mains noise picked up by the body.</p>
-<p><b>Microcontroller.</b> A NodeMCU (LoLin V3) ESP8266 board reads the amplifier output on its analogue pin A0 as a number from 0 to 1023. Its Wi-Fi radio is switched off because it adds noise. The ESP8266 has no Bluetooth of its own; an optional HC-05/HC-06 (classic) or HM-10 (BLE) module on pin D4 carries the same stream wirelessly.</p>
+<p><b>Microcontroller.</b> A NodeMCU (LoLin V3) ESP8266 board reads the amplifier output on its analogue pin A0 as a number from 0 to 1023. Its Wi-Fi radio is switched off because it adds noise.</p>
 <div class="tblock">
 <div class="tcap"><b>Table 3.1.</b> Hardware parts and their roles.</div>
 <table>
@@ -295,7 +299,6 @@
   <tr><td>AD8232 amplifier board</td><td>Amplify, filter, cancel body noise</td><td>gain ≈ 1,100, 0.5–40 Hz</td></tr>
   <tr><td>NodeMCU ESP8266 board</td><td>Digitise and send one number per line</td><td>10-bit, 250 samples/s</td></tr>
   <tr><td>Micro-USB cable</td><td>Serial link to the laptop</td><td>115,200 baud</td></tr>
-  <tr><td>HC-05 / HM-10 module (optional)</td><td>Wireless link</td><td>same stream</td></tr>
   <tr><td>Laptop (battery only)</td><td>Runs the platform</td><td>Python + browser</td></tr>
 </table>
 </div>
@@ -307,13 +310,12 @@
   <tr><td>AD8232 GND</td><td>G</td><td></td></tr>
   <tr><td>AD8232 OUTPUT</td><td>A0</td><td>10-bit ADC, 0–1023</td></tr>
   <tr><td>AD8232 LO+ / LO−</td><td>D1 / D2</td><td>optional leads-off detection</td></tr>
-  <tr><td>Bluetooth module VCC / GND / RXD</td><td>VIN / G / D4</td><td>optional; D4 = transmit-only serial port</td></tr>
 </table>
 </div>
 <p><b>Is 250 samples a second enough?</b> It gives one sample every 4 ms, the minimum international guidelines recommend for timing heartbeats [4]. Each beat is timed to within about ±2 ms, which changes the 30:15 ratio by only about ±0.005, far smaller than the gap between “normal” and “abnormal”.</p>
 
 <h3>3.3 Firmware</h3>
-<p>The firmware (<code>firmware/parkinson_band/parkinson_band.ino</code>) reads A0 at a fixed 250 Hz and sends each reading as one line of text, <code>"&lt;0..1023&gt;\n"</code>, at 115,200 baud on USB and, at the same time, on the Bluetooth module. If leads-off detection is wired and an electrode comes loose, it sends <code>0</code>. At start-up it sends the setup commands that set any of the supported Bluetooth modules to 115,200 baud and the name <i>ECG-ESP8266</i>.</p>
+<p>The firmware (<code>firmware/parkinson_band/parkinson_band.ino</code>) reads A0 at a fixed 250 Hz and sends each reading as one line of text, <code>"&lt;0..1023&gt;\n"</code>, at 115,200 baud over USB. If leads-off detection is wired and an electrode comes loose, it sends <code>0</code>.</p>
 
 <h3>3.4 Software Platform</h3>
 <p>The platform (<code>host/monitor.py</code> and <code>host/monitor.html</code>) is a small Python server with a browser page, updated live with server-sent events. For each recording it:</p>
@@ -518,7 +520,6 @@
   <tr><td>Wires, electrode prongs, breadboard</td><td>3,000</td><td>≈ 2.30</td></tr>
   <tr><td>Micro-USB cable</td><td>2,000</td><td>≈ 1.50</td></tr>
   <tr><th>Total (USB, laptop on battery)</th><th>24,000 IQD (≈ US$18)</th><th>≈ US$10–18</th></tr>
-  <tr><td>Optional Bluetooth module (HC-05 or HM-10)</td><td>7,000</td><td>–</td></tr>
 </table>
 </div>
 <p>The same AD8232 module is sold in Nigeria (₦12,900–25,000) and Kenya (KSh 1,353, imported) [17], so the parts can be bought locally in the regions that need them. The running cost of a test is three disposable electrodes, about US$0.50–0.70, or almost nothing with reusable stickers.</p>
@@ -529,7 +530,7 @@
   <tr><td>Health budgets of tens of dollars per person per year [12]</td><td>Two mass-market modules, ≈ US$18 in total</td></tr>
   <tr><td>Over a third of equipment out of service, often for lack of parts or service [11]</td><td>Every part is a standard module sold worldwide; a broken part costs a few dollars and is swapped in minutes, with no service contract</td></tr>
   <tr><td>Few specialists to time and grade the tests</td><td>The software guides the person, rejects noisy recordings and grades against Ewing's limits automatically</td></tr>
-  <tr><td>Unreliable mains power; an amplifier with no isolation</td><td>Battery only: laptop on battery, or the board on a USB power bank over Bluetooth</td></tr>
+  <tr><td>Unreliable mains power; an amplifier with no isolation</td><td>Battery only: the laptop runs on battery with its charger unplugged, and powers the board over USB</td></tr>
   <tr><td>No internet in many clinics</td><td>Runs fully offline; the ESP8266's Wi-Fi is switched off</td></tr>
   <tr><td>Local languages and locally measured normal values</td><td>Open source (MIT licence): text, limits and tests can be changed and shared</td></tr>
   <tr><td>Devices that cannot be copied or repaired locally</td><td>3D build guide and one-click software package (Section 6.2)</td></tr>
@@ -581,11 +582,11 @@
 <p>The answer to the problem statement is therefore a qualified yes: a very low-cost ECG can run the ECG-based Ewing tests and reach the expected normal values on young adults. Whether it detects nerve damage, and how its accuracy compares with a hospital ECG, are still open.</p>
 
 <h3>6.2 Sharing the System: Build Guide and Software Package</h3>
-<p>So that other students and researchers can rebuild the device and repeat the tests, the project publishes an interactive build guide at <b>https://ecg-rbd-guide.web.app</b> (Firebase Hosting; free, no account needed). The page is one HTML file that draws a 3D model of the device in the browser (Three.js). As the reader scrolls through 12 steps, the parts move into place, each jumper wire is drawn from pin to pin, and labels fixed to the pins follow the model; the reader can also drag to turn it. The steps follow Section 3.2 and the firmware settings: the parts list, the NodeMCU pins, the AD8232, the power wires (3.3V to 3V, GND to G), the signal wire (OUTPUT to A0), the optional leads-off and Bluetooth wires, electrode placement, the battery-only safety rule, flashing the firmware, and running the monitor platform (Figure 6.1). The header pins are drawn pointing up so that every connection can be seen; the page says so.</p>
-<p>The last step offers the software package as one download, <code>ecg-rbd-monitor.zip</code> (about 5 MB): the firmware, the Python platform and analysis code, the 20 automated tests, the <code>Makefile</code>, the README, this report and the model results, under the MIT licence. The volunteers' recordings are not included, because they are personal health data. The page shows the file's SHA-256 fingerprint so that a download can be checked, and links to the public source repository. <code>make site</code> builds the package from the current code and <code>make deploy</code> publishes the website, so the two cannot drift apart.</p>
-<p><b>Check.</b> The downloaded package was unzipped into an empty folder; there, <code>make test</code> passed all 20 tests and <code>make compile</code> built the firmware without errors. This shows that the package is complete. Whether the guide is easy to follow can only be shown by someone outside the team building a device from it, which has not been done yet.</p>
+<p>So that other students and researchers can rebuild the device and repeat the tests, the project publishes an interactive build guide at <b>https://ecg-rbd-guide.web.app</b> (Firebase Hosting; free, no account needed). The page is one HTML file that draws a 3D model of the device in the browser (Three.js). As the reader scrolls through 13 steps, the parts move into place, each jumper wire is drawn from pin to pin, and labels fixed to the pins follow the model; the reader can also drag to turn it. The steps follow Section 3.2 and the firmware settings: the parts list, the NodeMCU pins, the AD8232, the power wires (3.3V to 3V, GND to G), the signal wire (OUTPUT to A0), the optional leads-off wires, a wiring check that warns against adding other parts (Section 5.3), electrode placement, the battery-only safety rule, flashing the firmware, running the monitor platform, and the affordability step with the statistics of Section 1.1 and photographs of rural clinics in Kenya and Malawi (Figure 6.1). The header pins are drawn pointing up so that every connection can be seen; the page says so.</p>
+<p>The last step offers the software package as one download, <code>ecg-rbd-monitor.zip</code> (about 5 MB): the firmware, the Python platform and analysis code, the 19 automated tests, the <code>Makefile</code>, the README, this report and the model results, under the MIT licence. The volunteers' recordings are not included, because they are personal health data. The page shows the file's SHA-256 fingerprint so that a download can be checked, and links to the public source repository. <code>make site</code> builds the package from the current code and <code>make deploy</code> publishes the website, so the two cannot drift apart.</p>
+<p><b>Check.</b> The downloaded package was unzipped into an empty folder; there, <code>make test</code> passed all 19 tests and <code>make compile</code> built the firmware without errors. This shows that the package is complete. Whether the guide is easy to follow can only be shown by someone outside the team building a device from it, which has not been done yet.</p>
 <div class="pair">
-<figure style="flex:3.4"><img src="img/build_guide.jpg" alt="Four steps of the build guide website"><figcaption><b>Figure 6.1. The build guide website, screenshots.</b> Top: step 4, the power wires drawn between the highlighted pins; step 8, the electrodes. Bottom: step 11, the monitor platform on the model laptop (its screen shows the real recording of Figure 3.2); the software package download (step 13 on the live site, after the affordability step was added).</figcaption></figure>
+<figure style="flex:3.4"><img src="img/build_guide.jpg" alt="Four steps of the build guide website"><figcaption><b>Figure 6.1. The build guide website, screenshots.</b> Top: the opening page with photographs of rural clinics in Kenya and Malawi; step 7, the wiring check with its warning against adding parts. Bottom: step 11, the monitor platform on the model laptop (its screen shows the real recording of Figure 3.2); step 12, the affordability step with the rural-care statistics and part prices.</figcaption></figure>
 <figure style="flex:1"><img src="img/guide_qr.png" alt="QR code for https://ecg-rbd-guide.web.app" style="border:0"><figcaption><b>Figure 6.2.</b> Scan to open the build guide.</figcaption></figure>
 </div>
 
@@ -596,7 +597,7 @@
   <li><b>Age-based normal limits</b> instead of one adult limit.</li>
   <li><b>More people for identification,</b> recorded on several days, to choose a better limit or better shape features and to give a real accuracy figure.</li>
   <li><b>Repeat the stress test</b> with the mental task done as designed.</li>
-  <li><b>A longer, shielded ECG cable and a medical-style case</b> (being ordered; Figure 6.3, Table 6.2). The 80 cm cable lets the board rest on the table while the person lies down and stands up, so the leads do not pull on the board; movement such as standing up caused most of the rejected beats (Section 4.2). Longer leads would normally pick up more mains hum, so the cable is shielded (Section 5.3). Its third lead is a driven right-leg lead, like the AD8232's RL electrode. Olimex does not publish which lead is on the tip, ring and sleeve of the 3.5 mm jack, so the mapping must be checked with a multimeter before the first recording. The case is a handheld enclosure sold for medical and laboratory instruments [23]: closed flame-rated ABS (UL 94 HB) with a battery compartment, so the Bluetooth version can run sealed, with no exposed pins and no cable to anything mains-powered. Its inside size must be checked against the two boards; the larger XL size (150 × 92 × 28 mm) is the fallback. Together the two parts add about US$32, so the device stays near US$50, still below the cheapest commercial option in Table 5.1. A case does not make a device “medical grade”: that requires the finished device to be tested to the IEC 60601-1 safety standard.</li>
+  <li><b>A longer, shielded ECG cable and a medical-style case</b> (being ordered; Figure 6.3, Table 6.2). The 80 cm cable lets the board rest on the table while the person lies down and stands up, so the leads do not pull on the board; movement such as standing up caused most of the rejected beats (Section 4.2). Longer leads would normally pick up more mains hum, so the cable is shielded (Section 5.3). Its third lead is a driven right-leg lead, like the AD8232's RL electrode. Olimex does not publish which lead is on the tip, ring and sleeve of the 3.5 mm jack, so the mapping must be checked with a multimeter before the first recording. The case is a handheld enclosure sold for medical and laboratory instruments [23]: closed flame-rated ABS (UL 94 HB), so no pins can be touched and no wire can be knocked loose; the USB and electrode cables pass through its wall. Its inside size must be checked against the two boards; the larger XL size (150 × 92 × 28 mm) is the fallback. Together the two parts add about US$32, so the device stays near US$50, still below the cheapest commercial option in Table 5.1. A case does not make a device “medical grade”: that requires the finished device to be tested to the IEC 60601-1 safety standard.</li>
 </ol>
 <div class="tblock">
 <div class="tcap"><b>Table 6.1.</b> Ewing's blood-pressure tests and their limits [1, 2].</div>
@@ -615,7 +616,7 @@
 <table>
   <tr><th>Part</th><th>Specification</th><th>What it fixes</th><th>Price</th></tr>
   <tr><td>Olimex SHIELD-EKG-EMG-PRO ECG cable [22]</td><td>Shielded, ≈ 80 cm, silicone rubber, 3.5 mm jack, 3 snap leads (left, right, driven right leg)</td><td>Reach for the lying and standing tests without extra mains hum; kit cables are typically 60 cm [24]</td><td>€10.00 (≈ US$12)</td></tr>
-  <tr><td>OKW SOFT-CASE L handheld enclosure [23]</td><td>117 × 73 × 24 mm outside, ABS (UL 94 HB), battery compartment; IP 54 possible with a seal</td><td>Closes the open breadboard: no touchable pins, wires that cannot be knocked loose, room for a battery</td><td>from about €17 (≈ US$20)</td></tr>
+  <tr><td>OKW SOFT-CASE L handheld enclosure [23]</td><td>117 × 73 × 24 mm outside, ABS (UL 94 HB), IP 54 possible with a seal</td><td>Closes the open breadboard: no touchable pins, wires that cannot be knocked loose</td><td>from about €17 (≈ US$20)</td></tr>
 </table>
 </div>
 </section>
@@ -650,7 +651,7 @@
   <li>SparkFun Electronics. Sensor Cable – Electrode Pads (3 connector), CAB-12970, 60 cm. sparkfun.com.</li>
 </ol>
 <h3>Figure sources</h3>
-<p style="font-size:13px">Figures 2.1–2.4 are from Wikimedia Commons: “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0. Figure 6.3 shows the manufacturers' product photos (Olimex, OKW) of the two parts being ordered. All other figures, graphs and screenshots are from this project's own recordings.</p>
+<p style="font-size:13px">Figures 2.1–2.4 are from Wikimedia Commons: “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0. Figure 6.3 shows the manufacturers' product photos (Olimex, OKW) of the two parts being ordered. The photographs inside Figure 6.1 (the website's opening page) are from Wikimedia Commons: “Health is Happiness”, Tojo Andrianarivo / Safari Doctors, CC BY-SA 4.0; “Medical Civic Action Program 120826-F-CF823-210”, Tech. Sgt. Daniel St. Pierre, US Air Force, public domain; “Likangala Health Centre, Zomba District, Malawi”, GJU_Malawi, CC BY 4.0. All other figures, graphs and screenshots are from this project's own recordings.</p>
 </section>
 
 <!-- ============================== APPENDIX ============================== -->
