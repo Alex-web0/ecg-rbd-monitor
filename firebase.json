@@ -1,0 +1,10 @@
+{
+  "hosting": {
+    "site": "ecg-rbd-guide",
+    "public": "site",
+    "ignore": ["**/.*"],
+    "headers": [
+      { "source": "**/*.@(zip|pdf|html|json)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  }
+}
