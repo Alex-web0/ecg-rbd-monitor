@@ -9,7 +9,9 @@ AD8232 → NodeMCU ESP8266 (A0, 250 Hz) → USB serial (and the same lines over 
 - `host/lab.py`: lab-test protocols and analysis (Ewing heart-rate tests, stress test, heartbeat ID), results in `data/lab_results.csv`, `data/ids.json`, `data/id_trials.csv`.
 - `host/hrv.py` (R peaks + HRV), `host/cap.py` (CAP Sleep streaming), `host/rbd_model.py` (ECG→RBD model, numpy only), `host/ecg_sim.py` (synthetic ECG for `--mock` and tests), `host/test_pipeline.py`.
 - `Makefile`: every terminal command. `make test` must pass.
-- `docs/lab_report.html` → `docs/lab_report.pdf`: the only report (cover page, then Ewing tests, nerve-damage class, heartbeat ID, cost, expected questions), real-data figures and app screenshots in `docs/img/`.
+- `docs/lab_report.html` → `docs/lab_report.pdf`: the only report, laid out as a project thesis (cover, abstract, contents, abbreviations; chapters 1 Introduction, 2 Theoretical Background, 3 System Design and Methodology, 4 Results, 5 Discussion, 6 Conclusion and Future Work; references, Appendix A), real-data figures and app screenshots in `docs/img/`. `docs/presentation.pptx`: the 14-slide class presentation.
+- `site/index.html`: the build guide website (https://ecg-rbd-guide.web.app, Firebase Hosting site `ecg-rbd-guide` in project `salehpassionprojects`): 3D wiring that assembles on scroll, then the software package download. `make site` builds the zip (never `data/`), `make deploy` publishes. If the wiring or pins change, update its pin names and wires with the .ino and README. `?step=N` renders one step (report figure `docs/img/build_guide.jpg`).
+- `docs/affordability_report.md`: costs, commercial alternatives and the low-resource case (sourced); its numbers also appear in report §1.1, §5.2, slides 4 and 13, and guide step 12. Keep them in step.
 - `docs/results.json`: output of `make model`. `docs/`: also the evidence report, the evidence map (published artifact https://claude.ai/artifact/JjKELtxLmMMfxkiSVbgq6t) and the research notes.
 
 ## Rules

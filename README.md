@@ -28,9 +28,12 @@ University of Mosul, College of Engineering, Department of Computer Engineering 
 - **Shows it live** in a browser app styled like a clinical monitor: ECG sweep, heart rate, heart-rate variability (RMSSD, SDNN), signal quality, alarms with tones and short spoken prompts, and a built-in serial monitor.
 - **Runs guided lab tests** that can be checked on healthy people: two heart-rate tests of the Ewing battery (deep breathing, lying to standing), a mental-stress test, and heartbeat ID (every test also recognises who is wired up).
 - **Rates a 10-minute awake recording** as LOW, WATCH or HIGH for an RBD-like heart-rate pattern, and tracks each person's ratings over time.
+- **Costs about US$18** in parts sold almost anywhere (two mass-market modules), with free, MIT-licensed software. That simplicity is the point: in the places that need these tests most, the limit is the price and upkeep of equipment. [`docs/affordability_report.md`](docs/affordability_report.md) compares it with commercial options and sets it against health budgets in low-income countries, with sources.
 - **Tests the idea honestly** on 43 real overnight recordings from the CAP Sleep Database, against an age-only baseline (see [Results](#results)).
 
 ## Quick start
+**Build guide:** [ecg-rbd-guide.web.app](https://ecg-rbd-guide.web.app) walks through the wiring as a 3D model that assembles itself as you scroll, then offers this whole software package as one download.
+
 Needs macOS or Linux with Python 3, `make`, and (for the board) the Arduino CLI or Arduino IDE.
 
 ```bash
@@ -64,6 +67,8 @@ make gui-mock                               # the monitor app fed by a synthetic
 make mock                                   # live logger fed by a synthetic ECG
 make test                                   # 20 hardware-free tests
 make samples                                # synthetic people through the device chain → ratings
+make site                                   # build the guide website in site/ (software package zip, report)
+make deploy                                 # build it and publish it with Firebase Hosting
 make ratings                                # table of every rating, with a trend per person
 make predict CSV=data/ecg_….csv AGE=60 PERSON=me   # a recording → score + rating (add ARGS=--mock without CAP)
 
@@ -286,8 +291,10 @@ What the samples show: the chain measures the HRV it was given (the set and meas
 | `host/test_pipeline.py` | 20 hardware-free tests |
 | `Makefile` | Every terminal command |
 | `data/` | Your recordings, ratings and the CAP cache (created locally, not in the repository) |
-| `docs/lab_report.html` → `docs/lab_report.pdf` | The project report (the only one): cover page, how the ECG works, how we record it, why the Ewing tests, nerve-damage criteria and class, how heartbeat ID matches people, each person's ID factor, why ID takes time; real-data figures, app screenshots and openly licensed figures in `docs/img/` |
+| `docs/lab_report.html` → `docs/lab_report.pdf` | The project report (the only one), laid out as a project thesis: abstract, contents, Introduction, Theoretical Background, System Design and Methodology, Results, Discussion, Conclusion and Future Work, References, Appendix A; real-data figures, app screenshots and openly licensed figures in `docs/img/` |
+| `site/index.html` | The build guide website: scroll-driven 3D assembly (Three.js), ending with the software package download. `make site` adds the zip, its SHA-256 and the report; `make deploy` publishes it (`firebase.json`, `.firebaserc`) |
 | `docs/results.json` | Output of `make model` |
+| `docs/affordability_report.md` | Cost of the device against commercial ECG and Ewing systems, and the need in low-resource settings, with sources |
 | `docs/evidence_report.md`, `docs/evidence_map.html` | Literature review of what an ECG can show about early Parkinson's, and a visual map of its 68 sources |
 | `docs/research_notes/` | The cited notes behind the report |
 | `docs/img/` | Images used in this README |
