@@ -99,7 +99,7 @@ The AD8232 is an instrumentation amplifier made for ECG. It measures the small v
 | OUTPUT | A0 | the only analog input |
 | LO+ / LO− | D1 / D2 | optional leads-off detection, enable `USE_LEADS_OFF` |
 
-Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Chest placement (Lead II) gives a cleaner signal than the hands.
+Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Either way the board records lead I (left minus right); chest placement gives a cleaner signal than the hands. The report's tests used the limb placement.
 
 ## How it works
 
