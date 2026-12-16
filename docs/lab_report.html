@@ -136,13 +136,14 @@
   <li class="c"><span class="t">5 Discussion</span><span class="dots"></span><span class="pg" data-h="Discussion">21</span></li>
   <li class="s"><span class="t">5.1 Interpretation of the Results</span><span class="dots"></span><span class="pg" data-h="5.1 Interpretation of the Results">21</span></li>
   <li class="s"><span class="t">5.2 Affordability for Low-Resource Settings</span><span class="dots"></span><span class="pg" data-h="5.2 Affordability for Low-Resource Settings">21</span></li>
-  <li class="s"><span class="t">5.3 Limitations</span><span class="dots"></span><span class="pg" data-h="5.3 Limitations">23</span></li>
-  <li class="c"><span class="t">6 Conclusion and Future Work</span><span class="dots"></span><span class="pg" data-h="Conclusion and Future Work">24</span></li>
-  <li class="s"><span class="t">6.1 Conclusion</span><span class="dots"></span><span class="pg" data-h="6.1 Conclusion">24</span></li>
-  <li class="s"><span class="t">6.2 Sharing the System: Build Guide and Software Package</span><span class="dots"></span><span class="pg" data-h="6.2 Sharing the System">24</span></li>
-  <li class="s"><span class="t">6.3 Future Work</span><span class="dots"></span><span class="pg" data-h="6.3 Future Work">25</span></li>
-  <li class="c"><span class="t">References</span><span class="dots"></span><span class="pg" data-h="References">26</span></li>
-  <li class="c"><span class="t">Appendix A: Running the System</span><span class="dots"></span><span class="pg" data-h="Appendix A">27</span></li>
+  <li class="s"><span class="t">5.3 Why Not Add More Components? Noise and Cost</span><span class="dots"></span><span class="pg" data-h="5.3 Why Not Add More Components? Noise and Cost">23</span></li>
+  <li class="s"><span class="t">5.4 Limitations</span><span class="dots"></span><span class="pg" data-h="5.4 Limitations">24</span></li>
+  <li class="c"><span class="t">6 Conclusion and Future Work</span><span class="dots"></span><span class="pg" data-h="Conclusion and Future Work">25</span></li>
+  <li class="s"><span class="t">6.1 Conclusion</span><span class="dots"></span><span class="pg" data-h="6.1 Conclusion">25</span></li>
+  <li class="s"><span class="t">6.2 Sharing the System: Build Guide and Software Package</span><span class="dots"></span><span class="pg" data-h="6.2 Sharing the System">25</span></li>
+  <li class="s"><span class="t">6.3 Future Work</span><span class="dots"></span><span class="pg" data-h="6.3 Future Work">26</span></li>
+  <li class="c"><span class="t">References</span><span class="dots"></span><span class="pg" data-h="References">28</span></li>
+  <li class="c"><span class="t">Appendix A: Running the System</span><span class="dots"></span><span class="pg" data-h="Appendix A">30</span></li>
 </ul>
 </section>
 
@@ -156,7 +157,9 @@
   <tr><td>bpm</td><td>Beats per minute</td></tr>
   <tr><td>CAN</td><td>Cardiac autonomic neuropathy (damage to the heart's nerves)</td></tr>
   <tr><td>CSV</td><td>Comma-separated values (the file format of saved recordings)</td></tr>
+  <tr><td>DRL</td><td>Driven right leg (the third electrode, driven to cancel mains hum)</td></tr>
   <tr><td>ECG</td><td>Electrocardiogram</td></tr>
+  <tr><td>IEC 60601-1</td><td>International safety standard for medical electrical equipment</td></tr>
   <tr><td>HRV</td><td>Heart-rate variability</td></tr>
   <tr><td>LA, RA, RL</td><td>Left arm, right arm, right leg (electrode positions)</td></tr>
   <tr><td>mV</td><td>Millivolt</td></tr>
@@ -166,6 +169,7 @@
   <tr><td>RR interval</td><td>Time from one R peak to the next (the beat interval)</td></tr>
   <tr><td>SDNN</td><td>Standard deviation of beat intervals</td></tr>
   <tr><td>SHA-256</td><td>Secure Hash Algorithm, 256-bit (a fingerprint that shows a file is unchanged)</td></tr>
+  <tr><td>UL 94 HB</td><td>A plastics flammability rating (slow burning)</td></tr>
 </table>
 </section>
 
@@ -533,7 +537,22 @@
 </div>
 <p>The complexity of the project is therefore in the system, not in the parts count: real-time sampling and streaming, filtering, beat detection with sub-sample timing, guided test protocols, quality rules, grading, heartbeat identification and the browser platform. Keeping the hardware minimal is what makes the whole system cheap to buy, repair and copy. The full analysis, with every price and source, is in <code>docs/affordability_report.md</code>.</p>
 
-<h3>5.3 Limitations</h3>
+<h3>5.3 Why Not Add More Components? Noise and Cost</h3>
+<p>An obvious way to make the device look more advanced would be to add more sensors and modules to the same mini breadboard. We decided against it for a physical reason. The ECG is about 1 mV at the skin, and the amplifier multiplies everything at its inputs about 1,100 times (Section 3.2), interference included. The AD8232 already contains the protections that one lead needs: 80 dB rejection of signals common to both electrodes up to 60 Hz, a driven right-leg amplifier that cancels mains hum through the third electrode, and a built-in radio-frequency filter [7]. Those protections hold only while the inputs stay short, matched and quiet.</p>
+<div class="note"><b>Warning: more parts on the breadboard means more noise.</b> Every module and jumper wire added to the mini breadboard is another unshielded conductor next to the amplifier's high-impedance inputs. Mains (50 Hz) interference couples into such wires and into the electrode leads through stray capacitance [18], and a breadboard has none of the protections the AD8232 data sheet asks for: a ground plane, short and symmetrical input traces, and no other circuits beside the input [7]. Adding parts would make the ECG noisier, not better, and the fixes listed in Table 5.4 cost much more than the device itself.</div>
+<div class="tblock">
+<div class="tcap"><b>Table 5.4.</b> What a design with more parts would need to keep the ECG clean, and what it costs. Prices found in December 2026, before shipping.</div>
+<table>
+  <tr><th>Needed</th><th>Why</th><th>Cost</th></tr>
+  <tr><td>Printed circuit board with a ground plane, and shielding</td><td>Keeps interference away from the inputs; the data sheet notes that a ground plane “significantly improves the noise performance” [7]</td><td>Board design and manufacture; the device can no longer be wired by hand from the build guide</td></tr>
+  <tr><td>A multi-channel low-noise amplifier, e.g. TI ADS1298R (8 channels, 24-bit)</td><td>More sensors and leads need more, quieter amplifier channels</td><td>US$23.95 per chip in batches of 1,000, US$31–39 from distributors [20], against US$2.49–2.54 for the AD8232 chip [19]: about 10–15 times more</td></tr>
+  <tr><td>Its evaluation kit, to start development</td><td>The chip is a 64-pin part that cannot go on a breadboard</td><td>£193.54 [21], more than ten times the whole device</td></tr>
+  <tr><td>Shielded electrode leads</td><td>Longer or extra leads pick up more mains hum [18]</td><td>€10 for a 3-lead shielded cable [22]</td></tr>
+</table>
+</div>
+<p>More components would therefore raise the cost and, if done cheaply, lower the signal quality: the opposite of the goal in Section 5.2. The project keeps one sensor and spends only on two parts that stop noise where it enters, a shielded cable and a closed case (Section 6.3, item 6). Every extra dollar is then spent on signal quality and safety, not on parts count.</p>
+
+<h3>5.4 Limitations</h3>
 <ul>
   <li><b>No clinical validation:</b> the device has not been recorded side by side with a hospital ECG, so its beat-timing accuracy is not yet measured.</li>
   <li><b>Young subjects only:</b> five graded people aged 18 to 27; no patients, so the system's ability to detect damage is untested.</li>
@@ -566,7 +585,7 @@
 <p>The last step offers the software package as one download, <code>ecg-rbd-monitor.zip</code> (about 5 MB): the firmware, the Python platform and analysis code, the 20 automated tests, the <code>Makefile</code>, the README, this report and the model results, under the MIT licence. The volunteers' recordings are not included, because they are personal health data. The page shows the file's SHA-256 fingerprint so that a download can be checked, and links to the public source repository. <code>make site</code> builds the package from the current code and <code>make deploy</code> publishes the website, so the two cannot drift apart.</p>
 <p><b>Check.</b> The downloaded package was unzipped into an empty folder; there, <code>make test</code> passed all 20 tests and <code>make compile</code> built the firmware without errors. This shows that the package is complete. Whether the guide is easy to follow can only be shown by someone outside the team building a device from it, which has not been done yet.</p>
 <div class="pair">
-<figure style="flex:3.4"><img src="img/build_guide.jpg" alt="Four steps of the build guide website"><figcaption><b>Figure 6.1. The build guide website, screenshots.</b> Top: step 4, the power wires drawn between the highlighted pins; step 8, the electrodes. Bottom: step 11, the monitor platform on the model laptop (its screen shows the real recording of Figure 3.2); step 12, the software package download.</figcaption></figure>
+<figure style="flex:3.4"><img src="img/build_guide.jpg" alt="Four steps of the build guide website"><figcaption><b>Figure 6.1. The build guide website, screenshots.</b> Top: step 4, the power wires drawn between the highlighted pins; step 8, the electrodes. Bottom: step 11, the monitor platform on the model laptop (its screen shows the real recording of Figure 3.2); the software package download (step 13 on the live site, after the affordability step was added).</figcaption></figure>
 <figure style="flex:1"><img src="img/guide_qr.png" alt="QR code for https://ecg-rbd-guide.web.app" style="border:0"><figcaption><b>Figure 6.2.</b> Scan to open the build guide.</figcaption></figure>
 </div>
 
@@ -577,6 +596,7 @@
   <li><b>Age-based normal limits</b> instead of one adult limit.</li>
   <li><b>More people for identification,</b> recorded on several days, to choose a better limit or better shape features and to give a real accuracy figure.</li>
   <li><b>Repeat the stress test</b> with the mental task done as designed.</li>
+  <li><b>A longer, shielded ECG cable and a medical-style case</b> (being ordered; Figure 6.3, Table 6.2). The 80 cm cable lets the board rest on the table while the person lies down and stands up, so the leads do not pull on the board; movement such as standing up caused most of the rejected beats (Section 4.2). Longer leads would normally pick up more mains hum, so the cable is shielded (Section 5.3). Its third lead is a driven right-leg lead, like the AD8232's RL electrode. Olimex does not publish which lead is on the tip, ring and sleeve of the 3.5 mm jack, so the mapping must be checked with a multimeter before the first recording. The case is a handheld enclosure sold for medical and laboratory instruments [23]: closed flame-rated ABS (UL 94 HB) with a battery compartment, so the Bluetooth version can run sealed, with no exposed pins and no cable to anything mains-powered. Its inside size must be checked against the two boards; the larger XL size (150 × 92 × 28 mm) is the fallback. Together the two parts add about US$32, so the device stays near US$50, still below the cheapest commercial option in Table 5.1. A case does not make a device “medical grade”: that requires the finished device to be tested to the IEC 60601-1 safety standard.</li>
 </ol>
 <div class="tblock">
 <div class="tcap"><b>Table 6.1.</b> Ewing's blood-pressure tests and their limits [1, 2].</div>
@@ -584,6 +604,18 @@
   <tr><th>Test</th><th>Person does</th><th>Measured</th><th style="background:#cfe9dc">Normal</th><th style="background:#f6e3c3">Borderline</th><th style="background:#f6d0d2">Abnormal</th></tr>
   <tr><td>Blood pressure on standing</td><td>Lie down, then stand up</td><td>Fall in systolic BP</td><td>10 mmHg or less</td><td>11–29</td><td>30 mmHg or more</td></tr>
   <tr><td>Sustained handgrip</td><td>Squeeze a grip meter at 30 % of maximum for up to 5 min</td><td>Rise in diastolic BP</td><td>16 mmHg or more</td><td>11–15</td><td>10 mmHg or less</td></tr>
+</table>
+</div>
+<div class="pair">
+<figure><img src="img/part_cable.jpg" style="height:190px;width:auto" alt="Grey shielded ECG cable with a 3.5 mm jack and three snap leads: white, red and black"><figcaption><b>Figure 6.3a. Ordered: shielded ECG cable</b> (Olimex SHIELD-EKG-EMG-PRO). 80 cm, 3.5 mm jack, snap connectors for gel electrodes; white = right, red = left, black = driven right leg. Photo: Olimex [22].</figcaption></figure>
+<figure><img src="img/part_case.jpg" style="height:190px;width:auto" alt="Four off-white handheld plastic enclosures with battery compartments holding AA, AAA and 9 V batteries"><figcaption><b>Figure 6.3b. Ordered: handheld instrument case</b> (OKW SOFT-CASE, sizes shown with their battery compartments). ABS, UL 94 HB. Photo: OKW [23].</figcaption></figure>
+</div>
+<div class="tblock">
+<div class="tcap"><b>Table 6.2.</b> The two parts being ordered. Prices found in December 2026, single unit, before shipping and VAT.</div>
+<table>
+  <tr><th>Part</th><th>Specification</th><th>What it fixes</th><th>Price</th></tr>
+  <tr><td>Olimex SHIELD-EKG-EMG-PRO ECG cable [22]</td><td>Shielded, ≈ 80 cm, silicone rubber, 3.5 mm jack, 3 snap leads (left, right, driven right leg)</td><td>Reach for the lying and standing tests without extra mains hum; kit cables are typically 60 cm [24]</td><td>€10.00 (≈ US$12)</td></tr>
+  <tr><td>OKW SOFT-CASE L handheld enclosure [23]</td><td>117 × 73 × 24 mm outside, ABS (UL 94 HB), battery compartment; IP 54 possible with a seal</td><td>Closes the open breadboard: no touchable pins, wires that cannot be knocked loose, room for a battery</td><td>from about €17 (≈ US$20)</td></tr>
 </table>
 </div>
 </section>
@@ -609,9 +641,16 @@
   <li>Medica100. Ewing tester, measurer and analyzer system with ECG module, adult version (code 01802), €7,300 excl. VAT. medica100.com, accessed December 2026.</li>
   <li>World Bank. June 2025 update to global poverty lines. Factsheet, 5 June 2025.</li>
   <li>This project. <i>Affordability report</i> (docs/affordability_report.md): online part listings (eBay, McKesson electrodes, Jumia Nigeria, Microscale, Nairomarket Kenya), December 2026.</li>
+  <li>Webster JG, ed. <i>Medical Instrumentation: Application and Design</i>, 4th ed. Hoboken: Wiley; 2010. Chapter 6, Biopotential amplifiers (interference from the mains).</li>
+  <li>DigiKey. Analog Devices AD8232ACPZ-R7, quantity pricing (US$2.54 at 1,500, US$2.49 at 3,000). digikey.com, accessed December 2026.</li>
+  <li>Texas Instruments. ADS1298R: 8-channel, 24-bit analogue front end for ECG. ti.com; price US$23.95 at 1,000 units (Electronic Specifier listing), US$31–39 from distributors, accessed December 2026.</li>
+  <li>DigiKey UK. Texas Instruments ADS1298ECGFE-PDK evaluation kit, £193.54. digikey.co.uk, accessed December 2026.</li>
+  <li>Olimex. SHIELD-EKG-EMG-PRO: professional EKG-EMG cable with snap connector for gel ECG electrodes, €10.00. olimex.com, accessed December 2026.</li>
+  <li>OKW Gehäusesysteme. SOFT-CASE handheld enclosures, sizes M, L and XL, with battery compartment. okw.com; price from Bürklin listings, accessed December 2026.</li>
+  <li>SparkFun Electronics. Sensor Cable – Electrode Pads (3 connector), CAB-12970, 60 cm. sparkfun.com.</li>
 </ol>
 <h3>Figure sources</h3>
-<p style="font-size:13px">Figures 2.1–2.4 are from Wikimedia Commons: “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0. All other figures, graphs and screenshots are from this project's own recordings.</p>
+<p style="font-size:13px">Figures 2.1–2.4 are from Wikimedia Commons: “Conductionsystemoftheheart.png”, Madhero88, CC BY 3.0; “SinusRhythmLabels.svg”, A. Atkielski, public domain; “Limb leads of EKG.png”, Npatchett, CC BY-SA 4.0; “The Autonomic Nervous System.jpg”, Geo-Science-International, CC0. Figure 6.3 shows the manufacturers' product photos (Olimex, OKW) of the two parts being ordered. All other figures, graphs and screenshots are from this project's own recordings.</p>
 </section>
 
 <!-- ============================== APPENDIX ============================== -->
