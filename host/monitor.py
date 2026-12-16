@@ -2,11 +2,9 @@
 heartbeat ID), a timed recording → RBD-like rating, and the history.
 
     python3 host/monitor.py                 # the board on --port; opens http://127.0.0.1:8765 in the browser
-    python3 host/monitor.py --port /dev/cu.ECG-ESP8266   # the board over Bluetooth (HC-05/HC-06 module)
     python3 host/monitor.py --mock          # synthetic ECG, no board (never a finding)
 
-The source (USB port, Bluetooth port or mock) can also be switched in the page. A BLE module (HM-10 type) is read by
-the page itself with browser Bluetooth; the page posts the lines to /api/push and the source becomes "browser". The page's serial monitor shows the raw lines.
+The source (USB port or mock) can also be switched in the page. The page's serial monitor shows the raw lines.
 
 Same chain as ecg_logger.py (parse → 50 Hz notch → CSV in data/), lab.py (protocols → graded results in
 data/lab_results.csv, heartbeat templates in data/ids.json, identifications in data/id_trials.csv) and rbd_model.py
@@ -66,15 +64,12 @@ class Monitor:
         self.t_rate = deque(maxlen=50)                 # (monotonic time, n) to measure the real sample rate
         self.lab, self.lab_result = None, None         # a guided lab test in progress, and the last one's result
         self.who, self.id_last = None, None            # live heartbeat ID: who is wired up now, and the previous check
-        self.pushed, self.push_t = deque(maxlen=int(10 * self.fs)), 0.0   # lines the page sends from browser Bluetooth
 
     # ---------- device ----------
     def open(self):
         if self.mock:
             import ecg_sim
             return ecg_sim.MockSerial(self.fs, seconds=900)
-        if self.port == BROWSER:
-            return Pushed(self)
         import serial
         return serial.Serial(self.port, self.args.baud, timeout=0.05)
 
@@ -98,12 +93,12 @@ class Monitor:
                     try:
                         raw = min(1023, max(0, int(text)))
                     except ValueError:
-                        continue                       # partial line, boot text or Bluetooth setup commands
+                        continue                       # partial line or boot text
                     self.sample(raw, f(raw))
-            except Exception as exc:                   # unplugged, port busy, Bluetooth out of range: show it and retry
+            except Exception as exc:                   # unplugged or port busy: show it and retry
                 self.device = f"no device on {self.port}: {str(exc).split(':')[0][:60]}"
-                if not self.mock and self.port != BROWSER and not pathlib.Path(self.port).exists():
-                    other = fallback_port(self.port)   # the chosen port is gone: try USB, then the ECG Bluetooth module
+                if not self.mock and not pathlib.Path(self.port).exists():
+                    other = fallback_port(self.port)   # the chosen port is gone: try another USB port
                     if other:
                         self.port = other
                 for _ in range(20):
@@ -115,11 +110,6 @@ class Monitor:
                     ser.close()
                 except Exception:
                     pass
-
-    def push(self, text):
-        """Lines from the page's browser-Bluetooth link."""
-        self.pushed.extend(text.splitlines())
-        self.push_t = time.monotonic()
 
     def use(self, source):
         """Switch to another serial port, or to "mock". Not while recording."""
@@ -396,36 +386,8 @@ def bands():
     return out
 
 
-BROWSER = "browser"     # source name for lines pushed by the page (browser Bluetooth)
-
-
-class Pushed:
-    """Stands in for serial.Serial on the lines the page pushes. No lines for 3 s → OSError, like an unplugged port."""
-
-    def __init__(self, mon):
-        self.mon = mon
-        mon.push_t = max(mon.push_t, time.monotonic())   # a grace period after switching
-
-    @property
-    def in_waiting(self):
-        if self.mon.pushed:
-            return len(self.mon.pushed)
-        if time.monotonic() - self.mon.push_t > 3:
-            raise OSError("no data from browser Bluetooth")
-        return 0
-
-    def readline(self):
-        return (self.mon.pushed.popleft() + "\n").encode()
-
-    def reset_input_buffer(self):
-        self.mon.pushed.clear()
-
-    def close(self):
-        pass
-
-
 def ports():
-    """Serial ports a board can be on: USB adapters and paired Bluetooth serial modules (HC-05/HC-06)."""
+    """Serial ports a board can be on (USB serial adapters first)."""
     skip = ("Bluetooth-Incoming-Port", "debug-console", "wlan-debug")
     try:
         from serial.tools import list_ports
@@ -433,16 +395,14 @@ def ports():
     except ImportError:
         found = [(d, False) for d in glob.glob("/dev/cu.*")]
     usb = ("usbserial", "usbmodem", "wchusbserial", "SLAB", "ttyUSB", "ttyACM")
-    return [{"device": d, "kind": "USB" if is_usb or any(k in d for k in usb) else "Bluetooth"}
+    return [{"device": d, "kind": "USB" if is_usb or any(k in d for k in usb) else "serial"}
             for d, is_usb in sorted(found) if not any(k in d for k in skip)]
 
 
 def fallback_port(current):
-    """Another port the board may be on: a USB serial adapter first, then a Bluetooth module named ECG-… or HC-0…"""
-    found = [p for p in ports() if p["device"] != current]
-    usb = [p["device"] for p in found if p["kind"] == "USB"]
-    bt = [p["device"] for p in found if re.search(r"ECG|HC-?0[56]", p["device"], re.I)]
-    return (usb + bt or [None])[0]
+    """Another USB serial adapter the board may be on, or None."""
+    usb = [p["device"] for p in ports() if p["device"] != current and p["kind"] == "USB"]
+    return (usb or [None])[0]
 
 
 def handler(mon):
@@ -494,9 +454,6 @@ def handler(mon):
 
         def do_POST(self):
             data = self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0)
-            if self.path == "/api/push":               # text lines from browser Bluetooth, not JSON
-                mon.push(data.decode("ascii", "replace"))
-                return self.send({"ok": True})
             body = json.loads(data or b"{}")
             if self.path == "/api/record":
                 try:
@@ -570,7 +527,7 @@ def handler(mon):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--port", default="/dev/cu.usbserial-110", help="serial port of the board: USB, or Bluetooth (/dev/cu.ECG-ESP8266)")
+    p.add_argument("--port", default="/dev/cu.usbserial-110", help="serial port of the board (USB)")
     p.add_argument("--baud", type=int, default=115200)
     p.add_argument("--fs", type=float, default=250.0, help="must match SAMPLE_RATE_HZ in the .ino")
     p.add_argument("--mock", action="store_true", help="synthetic ECG instead of the board")

@@ -15,7 +15,7 @@
 # make ratings      table of every rating, with a trend per person
 # make site         build the guide website in site/: software package zip, report, screenshot
 # make deploy       make site, then publish it with Firebase Hosting → https://ecg-rbd-guide.web.app
-# Any target:       PORT=/dev/cu.usbserial-140   (Bluetooth module: PORT=/dev/cu.ECG-ESP8266)
+# Any target:       PORT=/dev/cu.usbserial-140
 
 PORT ?= /dev/cu.usbserial-110
 FQBN := esp8266:esp8266:nodemcuv2
@@ -46,7 +46,7 @@ site:
 	rsync -a --exclude .DS_Store docs/img docs/results.json docs/lab_report.pdf docs/affordability_report.md $(PKG)/docs/
 	touch $(PKG)/data/.gitkeep
 	cd site/pkg && zip -qrX ../ecg-rbd-monitor.zip ecg-rbd-monitor && cd .. && rm -rf pkg
-	cp docs/lab_report.pdf site/ && cp docs/img/shot_live.jpg site/img/
+	cp docs/lab_report.pdf site/ && cp docs/img/shot_live.jpg docs/img/people_*.jpg site/img/
 	python3 -c "import hashlib,json,zipfile,datetime as d; f='site/ecg-rbd-monitor.zip'; b=open(f,'rb').read(); print(json.dumps({'bytes':len(b),'files':sum(not n.endswith('/') for n in zipfile.ZipFile(f).namelist()),'sha256':hashlib.sha256(b).hexdigest(),'built':d.date.today().isoformat()}))" > site/package-info.json
 deploy: site ; firebase deploy --only hosting
 

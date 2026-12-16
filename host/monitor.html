@@ -68,10 +68,6 @@ header .spacer { flex: 1; }
 
 .source { height: 30px; max-width: 230px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; padding: 0 8px; font: 600 12.5px var(--sans); color: var(--ink); }
 .source:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-bg); }
-.blebtn { height: 30px; border: 1px solid var(--line2); border-radius: 9px; background: #fff; padding: 0 10px; font: 600 12.5px var(--sans); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-.blebtn svg { width: 13px; height: 13px; }
-.blebtn.on { border-color: var(--brand); color: var(--brand); background: var(--brand-bg); }
-.blebtn:disabled { opacity: .4; cursor: not-allowed; }
 
 /* layout */
 main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; padding: 14px; }
@@ -370,8 +366,7 @@ footer b { color: var(--ink); font-weight: 600; }
   <div class="spacer"></div>
   <span class="chip" id="patientChip" hidden><span class="dot"></span><span id="patientTxt"></span></span>
   <span class="chip" id="devChip"><span class="dot"></span><span id="devTxt">connecting…</span></span>
-  <select class="source" id="source" title="Signal source: USB cable, Bluetooth module or synthetic" aria-label="Signal source"></select>
-  <button class="blebtn" id="bleBtn" title="Connect a BLE module (HM-10, AT-09, BT05) with browser Bluetooth: Chrome or Edge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span id="bleTxt">Bluetooth</span></button>
+  <select class="source" id="source" title="Signal source: USB cable or synthetic" aria-label="Signal source"></select>
   <span class="lockhint" id="soundHint">Click the page once to turn sound on</span>
   <div class="sound" role="group" aria-label="Sound">
     <button id="sBeep" aria-pressed="false" title="A short beep on every heartbeat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4.5l2-5 3.5 10 2.5-7 1.5 2H22"/></svg>Beep</button>
@@ -696,7 +691,7 @@ function beat() {
 /* ---------- alarms (checked on every state, once a second) ---------- */
 const HR_LIMITS = [40, 120];
 const ALARMS = [   // id, priority, title, on-screen advice, spoken, seconds it must last first (no alarm for a single glitch)
-  ['nodev', 'high', 'NO DEVICE', 'Check the USB cable or Bluetooth link. Over USB, close the Arduino Serial Monitor first.', 'Device disconnected.', 2],
+  ['nodev', 'high', 'NO DEVICE', 'Check the USB cable, and close the Arduino Serial Monitor first.', 'Device disconnected.', 2],
   ['leads', 'medium', 'LEADS OFF', 'Check that all three electrodes are attached.', 'Leads off.', 2],
   ['hrHigh', 'medium', 'HEART RATE HIGH', `Above ${HR_LIMITS[1]} bpm for 5 seconds.`, 'Heart rate high.', 5],
   ['hrLow', 'medium', 'HEART RATE LOW', `Below ${HR_LIMITS[0]} bpm for 5 seconds.`, 'Heart rate low.', 5],
@@ -914,7 +909,7 @@ function renderHistory() {
     </tbody></table></div>${synth}${legend}`;
 }
 
-/* ---------- signal source: USB, Bluetooth or mock ---------- */
+/* ---------- signal source: USB or mock ---------- */
 const portName = p => String(p || '').replace('/dev/cu.', '').replace('/dev/', '');
 let portList = [];
 async function loadPorts() {
@@ -922,8 +917,7 @@ async function loadPorts() {
 }
 function fillSource(current) {
   const sel = $('#source'), list = portList.slice();
-  if (current !== 'mock' && current !== 'browser' && !list.some(p => p.device === current)) list.unshift({ device: current, kind: 'not found' });
-  if (current === 'browser' || ble) list.push({ device: 'browser', kind: 'Bluetooth LE', name: ble ? ble.name || 'module' : 'not connected' });
+  if (current !== 'mock' && !list.some(p => p.device === current)) list.unshift({ device: current, kind: 'not found' });
   sel.innerHTML = list.map(p => `<option value="${esc(p.device)}">${esc(p.kind)} · ${esc(p.name || portName(p.device))}</option>`).join('')
     + '<option value="mock">Mock · synthetic ECG</option>';
   sel.value = current;
@@ -936,79 +930,15 @@ async function useSource(port) {
 }
 $('#source').onmousedown = $('#source').onfocus = () => loadPorts();
 $('#source').onchange = async () => {
-  const port = $('#source').value;
-  if (port === 'browser' && !ble) return bleConnect();
-  if (await useSource(port) && port !== 'browser') bleClose();
+  await useSource($('#source').value);
 };
 
-/* ---------- browser Bluetooth: a BLE serial module (HM-10 type, or Nordic UART) read by the page ----------
-   Classic HC-05/HC-06 modules cannot be reached this way; pair those in the system settings and pick their port. */
-const BLE = [[0xffe0, 0xffe1], ['6e400001-b5a3-f393-e0a9-e50e24dcca9e', '6e400003-b5a3-f393-e0a9-e50e24dcca9e']];
-let ble = null, bleText = '', bleLines = [], bleTries = 0;
-const bleDec = new TextDecoder();
-function bleUI(text) {
-  $('#bleTxt').textContent = text || (ble ? ble.name || 'BLE module' : 'Bluetooth');
-  $('#bleBtn').classList.toggle('on', !!ble);
-  $('#bleBtn').title = ble ? 'Disconnect the BLE module' : 'Connect a BLE module (HM-10, AT-09, BT05) with browser Bluetooth: Chrome or Edge';
-}
-async function bleOpen(dev) {
-  const gatt = await dev.gatt.connect();
-  let ch = null;
-  for (const [svc, chr] of BLE) {
-    try { ch = await (await gatt.getPrimaryService(svc)).getCharacteristic(chr); break; } catch (e) {}
-  }
-  if (!ch) { gatt.disconnect(); throw new Error('this module has no serial service (FFE0 or Nordic UART)'); }
-  ch.addEventListener('characteristicvaluechanged', e => {
-    bleText += bleDec.decode(e.target.value, { stream: true });
-    const i = bleText.lastIndexOf('\n');
-    if (i >= 0) { bleLines.push(bleText.slice(0, i)); bleText = bleText.slice(i + 1); }
-  });
-  await ch.startNotifications();
-}
-async function bleConnect() {
-  if (!navigator.bluetooth) { alert('This browser has no Bluetooth access: open the page in Chrome or Edge.'); loadPorts(); return; }
-  let dev;
-  try {
-    dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BLE.map(b => b[0]) });
-  } catch (e) { loadPorts(); return; }                       // the person closed the chooser
-  bleUI('connecting…');
-  try {
-    await bleOpen(dev);
-  } catch (e) { bleUI(); alert('Bluetooth: ' + e.message); loadPorts(); return; }
-  ble = dev; bleTries = 0;
-  dev.addEventListener('gattserverdisconnected', bleLost);
-  bleUI();
-  if (!await useSource('browser')) bleClose();
-  loadPorts();
-}
-async function bleLost() {                                   // out of range or power-cycled: retry for about a minute
-  if (!ble) return;
-  const dev = ble;
-  bleUI('reconnecting…');
-  while (ble === dev && bleTries++ < 12) {
-    try { await bleOpen(dev); bleTries = 0; bleUI(); return; } catch (e) { await new Promise(r => setTimeout(r, 5000)); }
-  }
-  if (ble === dev) { ble = null; bleUI(); loadPorts(); }     // the NO DEVICE alarm already shows; press Bluetooth again
-}
-function bleClose() {
-  if (!ble) return;
-  const dev = ble;
-  ble = null; bleLines = []; bleText = '';
-  try { dev.gatt.disconnect(); } catch (e) {}
-  bleUI();
-}
-$('#bleBtn').onclick = () => ble ? (bleClose(), loadPorts()) : bleConnect();
-setInterval(() => {                                          // send the received lines to the server 10 times a second
-  if (!bleLines.length) return;
-  const body = bleLines.join('\n'); bleLines = [];
-  fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }).catch(() => {});
-}, 100);
 function sourceUI(s) {
   const cur = s.mock ? 'mock' : s.port, sel = $('#source');
   if (document.activeElement !== sel && sel.value !== cur) fillSource(cur);
-  sel.disabled = $('#bleBtn').disabled = !!s.rec || !!s.lab;
+  sel.disabled = !!s.rec || !!s.lab;
   const kind = (portList.find(p => p.device === s.port) || {}).kind;
-  $('#serMeta').textContent = s.mock ? 'mock · synthetic lines' : s.port === 'browser' ? `browser Bluetooth · ${ble ? ble.name || 'BLE module' : 'not connected'}`
+  $('#serMeta').textContent = s.mock ? 'mock · synthetic lines'
     : `${portName(s.port)}${kind ? ' · ' + kind : ''} · ${s.baud} baud`;
 }
 
