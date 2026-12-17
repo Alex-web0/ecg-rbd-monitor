@@ -24,7 +24,7 @@ University of Mosul, College of Engineering, Department of Computer Engineering 
 - [Next steps](#next-steps) · [References](#references) · [License](#license)
 
 ## What it does
-- **Records an ECG** at 250 Hz from three electrodes and streams it over USB, and optionally over Bluetooth.
+- **Records an ECG** at 250 Hz from three electrodes and streams it over USB.
 - **Shows it live** in a browser app styled like a clinical monitor: ECG sweep, heart rate, heart-rate variability (RMSSD, SDNN), signal quality, alarms with tones and short spoken prompts, and a built-in serial monitor.
 - **Runs guided lab tests** that can be checked on healthy people: two heart-rate tests of the Ewing battery (deep breathing, lying to standing), a mental-stress test, and heartbeat ID (every test also recognises who is wired up).
 - **Rates a 10-minute awake recording** as LOW, WATCH or HIGH for an RBD-like heart-rate pattern, and tracks each person's ratings over time.
@@ -77,7 +77,7 @@ make cap                                    # stream 59 CAP Sleep recordings (~3
 make model                                  # leave-one-subject-out evaluation → docs/results.json
 ```
 
-If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command, or `PORT=/dev/cu.ECG-ESP8266` for a classic Bluetooth module (a BLE module connects from the page's Bluetooth button). Only one program can open a port at a time, so close the Arduino IDE Serial Monitor before using the same port here. If you change `SAMPLE_RATE_HZ` in the `.ino`, pass the same rate with `ARGS="--fs …"`.
+If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command. Only one program can open a port at a time, so close the Arduino IDE Serial Monitor before using the same port here. If you change `SAMPLE_RATE_HZ` in the `.ino`, pass the same rate with `ARGS="--fs …"`.
 
 ## Hardware
 
@@ -87,7 +87,6 @@ If the board is on another port, add `PORT=/dev/cu.usbserial-XXX` to any command
 | Disposable gel electrodes | three per recording |
 | NodeMCU V3 (ESP8266) | LoLin or similar; USB-serial chip CH340 or CP2102 |
 | Micro-USB cable | data, not charge-only |
-| Bluetooth module: HC-05/HC-06 (classic) or HM-10/AT-09/BT05 (BLE) | optional, for wireless streaming; BLE connects straight from the browser |
 | USB power bank | optional, powers the board with no cable to the laptop |
 
 ### Wiring
@@ -100,32 +99,7 @@ The AD8232 is an instrumentation amplifier made for ECG. It measures the small v
 | OUTPUT | A0 | the only analog input |
 | LO+ / LO− | D1 / D2 | optional leads-off detection, enable `USE_LEADS_OFF` |
 
-Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Chest placement (Lead II) gives a cleaner signal than the hands.
-
-### Bluetooth (optional)
-The ESP8266 has Wi-Fi but no Bluetooth, so a small serial Bluetooth module adds it. The board sends every line to USB and to the module at the same time. Two kinds of module work, with the same wiring and the same firmware:
-
-| Module | Bluetooth type | How the app reads it |
-|---|---|---|
-| HC-05, HC-06 | Classic (SPP) | Pair it in the computer's settings; it becomes a serial port such as `/dev/cu.ECG-ESP8266`. Pick it in the source menu. |
-| HM-10, AT-09, BT05 (CC41-A, MLT-BT05) | BLE (Bluetooth Low Energy) | No pairing. Press **Bluetooth** in the page's header (Chrome or Edge) and pick the module. |
-
-Browsers can only reach BLE modules (Web Bluetooth), so an HC-05/HC-06 cannot use the Bluetooth button. Neither can a BLE module appear as a serial port on macOS.
-
-| Module pin | NodeMCU | Note |
-|---|---|---|
-| VCC | VIN | 5 V from USB or a power bank; the module boards have their own regulator |
-| GND | G | |
-| RXD | D4 | GPIO2, the ESP8266's second serial output (transmit only) |
-| TXD | — | not needed |
-
-1. **Set the module to 115,200 baud once.** A new module runs at 9,600 baud, too slow for 250 lines/s. At every start the firmware sends the setup commands (name `ECG-ESP8266`, 115,200 baud) for all four kinds, in an order where each kind ends at 115,200 (the command sets clash, see `setupBluetooth()` in the .ino). HC-06 and HM-10 take them by themselves. For an HC-05, hold its button while powering the board on (its LED then blinks slowly), wait 3 s, and power-cycle. For an AT-09/BT05 clone, power-cycle the board once after the first start.
-2. **Connect.**
-   - Classic: pair it (PIN `1234` or `0000`), then pick it in the source menu or run `make gui PORT=/dev/cu.ECG-ESP8266`.
-   - BLE: run `make gui`, open the page in Chrome or Edge, press **Bluetooth**, choose `ECG-ESP8266` (or the module's own name, e.g. `HMSoft`, `BT05`). The page reads the module's serial characteristic (FFE0/FFE1, or Nordic UART) and passes the lines to the app, whose source becomes *Bluetooth LE*. If the link drops, the page reconnects for about a minute; the NO DEVICE alarm shows meanwhile. Reloading the page drops the link: press Bluetooth again.
-3. Everything else works as over USB.
-
-With Bluetooth, the board can run from a USB power bank with no cable to the laptop, which isolates the person from the laptop completely. You can also read Bluetooth in the app while the Arduino Serial Monitor or Serial Plotter reads the USB cable, because each link can only be opened by one program. Some recent macOS versions handle classic Bluetooth serial modules poorly; a BLE module avoids that. The Bluetooth paths have not yet been tested with a module (the browser path was tested with synthetic lines only).
+Electrodes go red RA on the right wrist or chest, yellow LA on the left, and green RL on the right ankle or lower ribs. Either way the board records lead I (left minus right); chest placement gives a cleaner signal than the hands. The report's tests used the limb placement.
 
 ## How it works
 
@@ -134,7 +108,6 @@ flowchart LR
   E[3 electrodes<br>RA · LA · RL] --> A[AD8232<br>amplify ≈1100×<br>band-pass ≈0.5–40 Hz]
   A -->|analog 0–3.3 V| M[ESP8266 A0<br>10-bit ADC<br>250 Hz]
   M -->|USB serial<br>&quot;512\n&quot; per sample| H[monitor.py / ecg_logger.py<br>parse → 50 Hz notch]
-  M -.->|optional HC-05/HC-06<br>Bluetooth, same lines| H
   H --> C[data/*.csv]
   H --> V[vitals<br>HR · RMSSD · SDNN]
   H --> G[browser app<br>sweep · alarms · history]
@@ -149,7 +122,6 @@ flowchart LR
 - `loop()` samples A0 every 4000 µs (250 Hz). It schedules the next sample from the previous scheduled time, not from "now", so timing errors don't accumulate.
 - Each sample is printed as text (`512\n`) at 115,200 baud. One line is about 5 bytes, so 250 Hz needs about 1.3 kB/s of the roughly 11.5 kB/s link, leaving about 8× headroom.
 - The ADC is 10-bit: 0–1023 over about 0–3.2 V at the pin, or about 3.1 mV per step. A value of 0 means leads off, when that option is enabled.
-- With `USE_BLUETOOTH` (on by default) the same line also goes out on D4 to an HC-05/HC-06 module. At start-up the board first sends the module's setup commands, which the host skips like boot text.
 
 ### 2. Host (`host/ecg_logger.py`, shared by the app)
 1. **Parse.** It reads every waiting line, converts it to an integer, clamps it to 0–1023, and skips boot text or partial lines.
@@ -178,10 +150,10 @@ R peaks are found with parabolic (sub-sample) interpolation; tests show it recov
 - **History.** Each person's scores over time on the LOW/WATCH/HIGH bands, the trend, and an alert for HIGH twice in a row.
 - **Alarms and sound.** Three switches in the header, all off by default: *Beep* (one beep per heartbeat), *Tones* and *Voice*. Alarms show in a coloured bar and sound with tone patterns by priority (5 pulses for NO DEVICE, 3 for LEADS OFF and heart rate outside 40–120 bpm, 2 for a noisy signal), then a short spoken message such as "Leads off."; they repeat until fixed or until *Silence 2 min* is pressed. The app also says a few words when the device connects, when a recording starts, at halfway and one minute left, when it finishes, and the rating ("Rating low."). Speech uses only the computer's built-in voices. Browsers allow sound only after the page has been clicked once.
 - **Tabs.** *Lab tests* (below) and *RBD screening* (the recording, rating and history above). The waveform, vitals and serial monitor stay on screen in both.
-- **Source menu.** Any USB or Bluetooth serial port that is present, or Mock. Switching is blocked during a recording. If the chosen port disappears (cable unplugged, module unpaired), the app switches to another ECG port it finds: a USB serial adapter first, then a Bluetooth module named `ECG-…` or `HC-05/06`.
+- **Source menu.** Any USB serial port that is present, or Mock. Switching is blocked during a recording. If the chosen port disappears (cable unplugged), the app switches to another USB serial adapter it finds.
 - **Split screen during a test.** On a desktop-width window (1100 px or more) a running lab test puts the live ECG, RR chart and vitals on the left and the guided test on the right; the tabs, results and serial monitor come back when the test ends.
-- **Serial monitor.** A panel at the bottom (press *Show*) lists the raw lines as received, with timestamps, like the Arduino Serial Monitor. Lines that are not numbers (boot text, Bluetooth setup) are shown in amber.
-- **Mock mode** shows a permanent "synthetic signal" banner. If the board is missing or Bluetooth is out of range, the app shows NO DEVICE and retries every 2 s.
+- **Serial monitor.** A panel at the bottom (press *Show*) lists the raw lines as received, with timestamps, like the Arduino Serial Monitor. Lines that are not numbers (boot text) are shown in amber.
+- **Mock mode** shows a permanent "synthetic signal" banner. If the board is missing, the app shows NO DEVICE and retries every 2 s.
 
 ![A finished rating (LOW, 0.08) and the rating history of a synthetic person whose score rises from LOW to WATCH to HIGH](docs/img/rating.png)
 <sub>A rating in the app, mock mode. Left: a 10-minute recording rated LOW (0.08). Right: the history of the synthetic person T1, whose heart-rate pattern was moved from the clinic pattern to the RBD pattern over three months. All inputs are synthetic: this shows how tracking works, not a finding.</sub>
@@ -273,14 +245,14 @@ About half of the CAP patients had RBD, while in the general population about 1 
 What the samples show: the chain measures the HRV it was given (the set and measured values match), and the score responds to the heart-rate pattern far more than to age. They say nothing about real people. Tracking over months is also untested, because no repeat recordings exist yet, and HRV changes from day to day.
 
 ## Safety
-- **Run the laptop on battery, with the charger unplugged, whenever electrodes are on a person.** The AD8232 is not isolated. This is for safety, and it also removes most of the 50 Hz hum. Over Bluetooth, power the board from a USB power bank.
+- **Run the laptop on battery, with the charger unplugged, whenever electrodes are on a person.** The AD8232 is not isolated. This is for safety, and it also removes most of the 50 Hz hum.
 - Readings stuck at 1023 or 0, or a 50 Hz wave filling the whole range, mean a lead is loose or floating, RA and RL are too close together, or the charger is plugged in.
 - A good recording shows sharp R peaks about every 0.8 s, sitting around 500 counts.
 
 ## Repository layout
 | Path | Role |
 |---|---|
-| `firmware/parkinson_band/parkinson_band.ino` | Samples A0 at 250 Hz and prints one number per line, to USB and to an optional Bluetooth module |
+| `firmware/parkinson_band/parkinson_band.ino` | Samples A0 at 250 Hz and prints one number per line over USB |
 | `host/monitor.py` + `host/monitor.html` | Monitor app in the browser: live ECG sweep, vitals, alarms and voice prompts, source menu, serial monitor, recording → rating, history |
 | `host/lab.py` | Lab-test protocols and their analysis: Ewing heart-rate tests, stress test, heartbeat ID; result files |
 | `host/ecg_logger.py` | Reads the serial stream (or `--mock`), applies a 50 Hz notch, plots live, writes CSV |
@@ -303,8 +275,7 @@ What the samples show: the chain measures the HRV it was given (the set and meas
 1. Add a sample counter to each serial line so the logger can detect dropped samples.
 2. Compare the device against a reference recorded at the same time (Polar H10), using Bland–Altman analysis.
 3. Build the chin-EMG REM-atonia feature and add the ECG + EMG model. Chin EMG is already cached by `make cap`; `emg_features()` in `rbd_model.py` is where it plugs in.
-4. Test the Bluetooth paths with a module: HC-05/HC-06 over a paired port, HM-10-type BLE from the browser.
-5. Add the two blood-pressure Ewing tests with an automatic arm cuff (readings typed into the app).
+4. Add the two blood-pressure Ewing tests with an automatic arm cuff (readings typed into the app).
 
 ## References
 - Terzano MG, et al. Atlas, rules, and recording techniques for the scoring of cyclic alternating pattern (CAP) in human sleep. *Sleep Medicine* 2001; 2(6): 537–553.

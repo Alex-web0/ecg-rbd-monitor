@@ -87,6 +87,14 @@ td.m { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
 .opt { display: inline-block; font: 600 11px/1 var(--sans); color: var(--warn); background: var(--warn-bg); padding: 4px 7px; border-radius: 6px; vertical-align: 3px; margin-left: 6px; }
 .shot { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 6px 0 4px; }
 .cap { font-size: 12px; color: var(--dim); margin: 0 0 10px; }
+.people { display: grid; grid-template-columns: 1.25fr .8fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.people figure { margin: 0; }
+.people img { display: block; width: 100%; height: 132px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+.people figcaption { font: 500 11.5px/1.3 var(--sans); color: var(--dim); margin-top: 4px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+.stats div { background: var(--brand-bg); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.35; color: #1f3b40; }
+.stats b { display: block; font: 800 22px/1.1 var(--display); color: var(--brand-d); margin-bottom: 2px; }
+.stats small { display: block; color: var(--faint); font-size: 11px; margin-top: 3px; }
 
 /* download */
 .dl { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 90px 5vw; }
@@ -112,6 +120,7 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
   .card { width: 100%; padding: 18px 18px; }
   .card h2 { font-size: 22px; }
   .hero h1 { font-size: 34px; }
+  .people img { height: 96px; }
   #rail, .top .btn:not(.primary) { display: none; }
   .dlgrid { grid-template-columns: 1fr; }
   .dl { padding: 80px 3vw; }
@@ -146,6 +155,12 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
     <h1>Build a low-cost ECG, then run the same software we used.</h1>
     <svg class="pulse" viewBox="0 0 500 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 H120 l8-6 8 6 H170 l6 4 8-30 8 38 6-8 H250 q14-12 28 0 H500"/></svg>
     <p class="lede">An AD8232 heart-signal amplifier and a NodeMCU (ESP8266) board stream a single-lead ECG at 250 samples per second to a laptop. Scroll and the 3D model puts itself together, one connection at a time. At the end you can download the whole software package.</p>
+    <div class="people">
+      <figure><img src="img/people_mobile_clinic_kenya.jpg" alt="An elderly man smiles while a health worker checks his blood pressure at a busy mobile clinic"><figcaption>Mobile clinic, Kenya</figcaption></figure>
+      <figure><img src="img/people_bp_tswaka_kenya.jpg" alt="A woman in a white headwrap has her blood pressure measured with a mercury gauge"><figcaption>Tswaka village, Kenya</figcaption></figure>
+      <figure><img src="img/people_health_centre_malawi.jpg" alt="The sign of Likangala Health Center beside a dirt road in rural Malawi"><figcaption>Rural health centre, Malawi</figcaption></figure>
+    </div>
+    <p class="cap">Built for places like these, where blood pressure is checked by hand and an ECG is rare: in Africa, <b>83 % of people in rural areas</b> have no access to essential health care (ILO). Photos via Wikimedia Commons: Tojo Andrianarivo / Safari Doctors, CC BY-SA 4.0; Tech. Sgt. Daniel St. Pierre, US Air Force, public domain; GJU_Malawi, CC BY 4.0.</p>
     <div class="note bad"><b>Research prototype</b>This is a student project, not a medical device. It does not diagnose anything. Never use it while the laptop is on mains power and electrodes are on a person.</div>
     <div class="row"><a class="btn primary" href="#s1">Start building ↓</a><a class="btn" href="#s13">Skip to software</a></div>
     <div class="hint">Scroll to assemble · drag the model to look around · labels follow the parts</div>
@@ -161,10 +176,8 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
       <tr><td>NodeMCU V3 (ESP8266)</td><td>1</td><td>LoLin or similar; CH340 or CP2102 USB chip</td></tr>
       <tr><td>AD8232 ECG module</td><td>1</td><td>with the 3-lead cable (red, yellow, green)</td></tr>
       <tr><td>Gel electrodes</td><td>3</td><td>disposable, new set per recording</td></tr>
-      <tr><td>Female–female jumper wires</td><td>3–8</td><td>3 required, 2 for leads-off, 3 for Bluetooth</td></tr>
+      <tr><td>Female–female jumper wires</td><td>3–5</td><td>3 required, 2 more for leads-off</td></tr>
       <tr><td>Micro-USB cable</td><td>1</td><td>a data cable, not charge-only</td></tr>
-      <tr><td>Bluetooth module <span class="opt">optional</span></td><td>1</td><td>HC-05/HC-06 (classic) or HM-10/AT-09/BT05 (BLE)</td></tr>
-      <tr><td>USB power bank <span class="opt">optional</span></td><td>1</td><td>runs the board with no cable to the laptop</td></tr>
     </table>
     <p><b>Total ≈ US$18</b> (24,000 IQD, our receipts in Mosul), or about US$10–18 in parts from online sellers. See step 12 for how that compares.</p>
     <p>Tools: a laptop with macOS or Linux, Python 3, <code>make</code> and the Arduino CLI or Arduino IDE. No soldering is needed if your modules came with header pins fitted.</p>
@@ -177,13 +190,12 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
     <div class="k">Step 2 · The microcontroller</div>
     <h2>Meet the NodeMCU</h2>
     <p>The ESP8266 reads the heart signal on <b>A0</b>, its only analog input: 10 bits, 0–1023, about 3.1 mV per step. The firmware switches Wi-Fi off at boot, because the ADC is noisier while the radio is on.</p>
-    <p>You will use six of its pins. They are highlighted on the model:</p>
+    <p>You will use five of its pins. They are highlighted on the model:</p>
     <table>
       <tr><th>Pin</th><th>Used for</th></tr>
       <tr><td class="m">A0</td><td>ECG signal in</td></tr>
       <tr><td class="m">3V · G</td><td>3.3 V supply and ground for the AD8232</td></tr>
       <tr><td class="m">D1 · D2</td><td>leads-off inputs (optional)</td></tr>
-      <tr><td class="m">D4 · VIN</td><td>Bluetooth module data and 5 V (optional)</td></tr>
     </table>
     <p>The micro-USB port both powers the board and carries the data to the laptop.</p>
   </div>
@@ -245,27 +257,27 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
   </div>
 </section>
 
-<section class="step" id="s7" data-title="Bluetooth">
+<section class="step" id="s7" data-title="Check">
   <div class="card">
-    <div class="k">Step 7 · Bluetooth <span class="opt">optional</span></div>
-    <h2>Add a wireless link</h2>
-    <p>The ESP8266 has no Bluetooth, so a small serial module repeats every line. The board sends to USB and to the module at the same time.</p>
+    <div class="k">Step 7 · Check the wiring</div>
+    <h2>Five wires, nothing else</h2>
+    <p>Before any power goes on, compare every wire with this list:</p>
     <table>
-      <tr><th>Module</th><th></th><th>NodeMCU</th></tr>
-      <tr><td class="m"><span class="sw" style="background:#d8343b"></span>VCC</td><td>→</td><td class="m">VIN <small>(5 V)</small></td></tr>
+      <tr><th>AD8232</th><th></th><th>NodeMCU</th></tr>
+      <tr><td class="m"><span class="sw" style="background:#d8343b"></span>3.3V</td><td>→</td><td class="m">3V <small>(never VIN or 5 V)</small></td></tr>
       <tr><td class="m"><span class="sw" style="background:#22262a"></span>GND</td><td>→</td><td class="m">G</td></tr>
-      <tr><td class="m"><span class="sw" style="background:#2a62b8"></span>RXD</td><td>→</td><td class="m">D4 <small>(Serial1 TX)</small></td></tr>
-      <tr><td class="m">TXD</td><td></td><td>not connected</td></tr>
+      <tr><td class="m"><span class="sw" style="background:#e9a21b"></span>OUTPUT</td><td>→</td><td class="m">A0</td></tr>
+      <tr><td class="m"><span class="sw" style="background:#f3f3f0;border:1px solid #ccc"></span>LO+</td><td>→</td><td class="m">D1 <small>(optional)</small></td></tr>
+      <tr><td class="m"><span class="sw" style="background:#7a4fc0"></span>LO−</td><td>→</td><td class="m">D2 <small>(optional)</small></td></tr>
     </table>
-    <p><b>HC-05/HC-06</b> (classic): pair it, PIN 1234 or 0000; it appears as a serial port such as <code>/dev/cu.ECG-ESP8266</code>. <b>HM-10/AT-09/BT05</b> (BLE): press <i>Bluetooth</i> in the app in Chrome or Edge.</p>
-    <p class="cap">The firmware sets the module to 115,200 baud and the name ECG-ESP8266 at every start. HC-05: hold its button while powering on the first time. The Bluetooth paths are not yet tested with a real module.</p>
+    <div class="note warn"><b>Keep the board bare</b>Do not add other modules or spare wires to the breadboard. The heart signal is about 1 mV and is amplified about 1,100 times; every extra wire next to the amplifier picks up 50 Hz mains hum that is amplified with it.</div>
   </div>
 </section>
 
 <section class="step" id="s8" data-title="Electrodes">
   <div class="card">
     <div class="k">Step 8 · Electrodes</div>
-    <h2>Lead II on the chest</h2>
+    <h2>Lead I: left minus right</h2>
     <p>Plug the 3-lead cable into the jack, snap it onto fresh gel electrodes, and place them with the person lying still:</p>
     <table>
       <tr><th>Lead</th><th>Where</th></tr>
@@ -273,7 +285,7 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
       <tr><td><span class="sw" style="background:#e9c21b"></span>LA, yellow</td><td>left upper chest</td></tr>
       <tr><td><span class="sw" style="background:#1f9a55"></span>RL, green</td><td>right lower ribs (the reference)</td></tr>
     </table>
-    <p>Chest placement gives a cleaner signal than the wrists. Keep RA and RL apart, and clean the skin first.</p>
+    <p>On the upper chest or on the arms, RA and LA still record lead I (left minus right). The chest gives a cleaner signal than the wrists. Keep RA and RL apart, and clean the skin first.</p>
     <p class="cap">To repeat the Ewing tests in the project report exactly, use its limb placement (lead I): RA right arm, LA left arm, RL right leg.</p>
   </div>
 </section>
@@ -283,7 +295,7 @@ footer .card { margin: 0 auto; width: min(880px, 94vw); padding: 16px 22px; }
     <div class="k">Step 9 · Power and safety</div>
     <h2>Battery only, always</h2>
     <div class="note bad"><b>Before electrodes go on</b>Unplug the laptop's charger. The AD8232 is not isolated from the laptop. Running on battery is the safety rule, and it also removes most of the 50 Hz hum.</div>
-    <p>Connect the board to the laptop with the micro-USB data cable. With a Bluetooth module, you can instead run the board from a USB power bank, with no cable to the laptop at all.</p>
+    <p>Connect the board to the laptop with the micro-USB data cable.</p>
     <p><b>Check the signal:</b> sharp R peaks about every 0.8 s around 500 counts is good. Values stuck at 0 or 1023, or a 50 Hz wave filling the range, mean a loose lead, RA too close to RL, or a charger plugged in.</p>
   </div>
 </section>
@@ -323,7 +335,13 @@ make test           <span class="c"># 20 hardware-free tests</span></pre>
   <div class="card">
     <div class="k">Step 12 · Why simple is the point</div>
     <h2>Built for where ECGs are scarce</h2>
-    <p>In a Ugandan diabetes clinic, <b>52 % of 299 patients</b> had heart-nerve damage on Ewing's tests. In Greater Accra, Ghana, <b>no primary health facility had an ECG</b>. Low-income countries spend about <b>US$43 per person per year</b> on health.</p>
+    <div class="stats">
+      <div><b>83 %</b>of people in rural Africa have no access to essential health care<small>ILO, 2015</small></div>
+      <div><b>6.1 M</b>health workers short in WHO's Africa region by 2030<small>WHO Africa, 2025</small></div>
+      <div><b>1 : 20,000</b>doctors to people in Malawi (0.05 per 1,000)<small>WHO data, 2020</small></div>
+      <div><b>52 %</b>of 299 diabetes patients in a Ugandan clinic had heart-nerve damage<small>Migisha et al., 2020</small></div>
+    </div>
+    <p>In Greater Accra, Ghana, <b>no primary health facility had an ECG</b>. Low-income countries spend about <b>US$43 per person per year</b> on health.</p>
     <table>
       <tr><th>Option</th><th>Price</th><th>Runs the tests?</th></tr>
       <tr><td><b>This project</b></td><td class="m"><b>≈ US$18</b></td><td>yes, graded</td></tr>
@@ -369,7 +387,7 @@ make setup &amp;&amp; make test &amp;&amp; make gui-mock</pre>
           <li>host/hrv.py <span>R peaks and HRV</span></li>
           <li>host/ecg_logger.py <span>logger, 50 Hz notch</span></li>
           <li>host/rbd_model.py, cap.py <span>CAP Sleep model</span></li>
-          <li>host/test_pipeline.py <span>20 tests</span></li>
+          <li>host/test_pipeline.py <span>19 tests</span></li>
           <li>Makefile <span>every command</span></li>
           <li>README.md <span>how it works</span></li>
           <li>docs/lab_report.pdf, results.json</li>
@@ -577,22 +595,6 @@ const ad = new THREE.Group();
 }
 shadowy(ad); scene.add(ad);
 
-// ---------- HC-05 on its breakout (ZS-040), header toward -z ----------
-const bt = new THREE.Group();
-{
-  const g = bt, T = 1.6;
-  g.add(box(16, T, 37, MAT.blue, 0, 0, 0, 0.6));
-  g.add(box(13, 1, 27, MAT.green, 0, T, 3.5));
-  g.add(box(6, 1, 6, MAT.chip, 0, T + 1, 6));
-  g.add(silk(13, 27, c => {
-    c.strokeStyle = '#d9b44a'; c.lineWidth = 0.4; c.beginPath();
-    for (let i = 0; i < 5; i++) { c.moveTo(-5 + i * 2.2, 9); c.lineTo(-5 + i * 2.2, 12.5); c.lineTo(-3.9 + i * 2.2, 12.5); c.lineTo(-3.9 + i * 2.2, 9); }
-    c.stroke(); c.fillStyle = '#cfd6cf'; c.font = font(1.4); c.fillText('HC-05', 0, -6); c.font = font(1, 500); c.fillText('Bluetooth', 0, -4);
-  }, 26, T + 1, 0, 3.5));
-  header('bt', g, ['EN', 'VCC', 'GND', 'TXD', 'RXD', 'STATE'], 0, -16.5, T, 'x');
-  g.add(silk(16, 37, c => { c.fillStyle = '#fff'; c.font = font(0.95); ['EN', 'VCC', 'GND', 'TXD', 'RXD', 'ST'].forEach((n, i) => c.fillText(n, (i - 2.5) * PITCH, -13.6)); }, 26, T));
-}
-shadowy(bt); scene.add(bt);
 
 // ---------- electrodes ----------
 function electrode(color) {
@@ -652,7 +654,6 @@ const R = (x, y, z) => new THREE.Vector3(x, y, z);
 const parts = [
   { obj: nodemcu, land: 2, a: R(-30, 0, 10), ar: 0.35, b: R(0, 0, 0), br: 0 },
   { obj: ad, land: 3, a: R(50, 0, -70), ar: -0.4, b: R(8, 0, -51), br: 0 },
-  { obj: bt, land: 7, a: R(60, 0, 55), ar: 0.6, b: R(-5, 0, 47.5), br: 0 },
   { obj: pads[0], land: 8, a: R(112, 0, -50), ar: 0, b: R(-78, 0.3, TORSO_Z - 70), br: 0.4 },
   { obj: pads[1], land: 8, a: R(120, 0, -2), ar: 0, b: R(78, 0.3, TORSO_Z - 70), br: -0.4 },
   { obj: pads[2], land: 8, a: R(112, 0, 46), ar: 0, b: R(-72, 0.3, TORSO_Z + 70), br: 0.3 },
@@ -688,10 +689,6 @@ wire('ad.GND', 'nm.G', '#22262a', 4, 22, 0.15);
 wire('ad.OUTPUT', 'nm.A0', '#e9a21b', 5, 19);
 wire('ad.LO+', 'nm.D1', '#f3f3f0', 6, 34);
 wire('ad.LO-', 'nm.D2', '#7a4fc0', 6, 30, 0.15);
-// Bluetooth
-wire('bt.VCC', 'nm.VIN', '#d8343b', 7, 36, 0.2);
-wire('bt.GND', 'nm.G5', '#22262a', 7, 14, 0.3);
-wire('bt.RXD', 'nm.D4', '#2a62b8', 7, 18, 0.4);
 
 // electrode cable: 3.5 mm plug in the jack, a splitter, three leads to the snaps
 const jack = ad.localToWorld(R(-6, 4.35, -16.6));
@@ -731,29 +728,26 @@ const L = (obj, x, y, z) => () => obj.localToWorld(R(x, y, z));
 // step 1: parts
 label('NodeMCU V3', 'ESP8266 microcontroller', L(nodemcu, 0, 4, 0), 0.6, 1.4, { dx: 30, dy: -64 });
 label('AD8232 module', 'ECG amplifier + 3.5 mm jack', L(ad, 0, 4, 0), 0.6, 1.4, { dx: 30, dy: -60 });
-label('Bluetooth module', 'optional · HC-05 / HM-10', L(bt, 0, 4, 0), 0.6, 1.4, { dx: 30, dy: -50 });
 label('Gel electrodes ×3', 'one fresh set per recording', L(pads[1], 0, 6, 0), 0.6, 1.4, { dx: 30, dy: -40 });
 // step 2: NodeMCU
 label('A0', 'analog in, 10-bit', P('nm.A0'), 1.6, 2.4, { dx: 26, dy: -54, kind: 'pin' });
 label('3V · G', 'supply for the AD8232', P('nm.3V'), 1.6, 2.4, { dx: 14, dy: -78, kind: 'pin' });
 label('D1 · D2', 'leads-off (optional)', P('nm.D1'), 1.6, 2.4, { dx: 46, dy: 46, kind: 'pin' });
-label('D4', 'Bluetooth TX (optional)', P('nm.D4'), 1.6, 2.4, { dx: -40, dy: 80, kind: 'pin', side: 'left' });
-label('VIN', '5 V for Bluetooth', P('nm.VIN'), 1.6, 2.4, { dx: -44, dy: -34, kind: 'pin', side: 'left' });
 label('ESP-12 module', 'Wi-Fi switched off at boot', L(nodemcu, 13, 4.5, 0), 1.6, 2.4, { dx: 40, dy: -10 });
 label('Micro-USB', 'power + serial to the laptop', L(nodemcu, -29, 3, 0), 1.6, 2.4, { dx: -30, dy: 34, side: 'left' });
 // step 3: AD8232
 label('Header', 'GND · 3.3V · OUTPUT · LO− · LO+ · SDN', P('ad.OUTPUT'), 2.6, 3.4, { dx: 30, dy: 40, kind: 'pin' });
 label('3.5 mm jack', 'electrode cable plugs in here', L(ad, -6, 5, -16), 2.6, 3.4, { dx: -30, dy: -36, side: 'left' });
 label('AD8232 chip', 'gain ≈ 1100×, 0.5–40 Hz', L(ad, 0, 2.6, -1), 2.6, 3.4, { dx: 40, dy: -44 });
-// step 4–7: wires
+// step 4–6: wires
 label('3.3V → 3V', 'never 5 V', P('ad.3.3V'), 3.6, 4.4, { dx: -34, dy: -40, kind: 'warn', side: 'left' });
 label('GND → G', 'shared ground', P('ad.GND'), 3.6, 4.4, { dx: -30, dy: 26, side: 'left' });
 label('OUTPUT → A0', 'the ECG signal', P('nm.A0'), 4.6, 5.4, { dx: 30, dy: -36 });
 label('LO+ → D1', '', P('nm.D1'), 5.6, 6.4, { dx: 30, dy: 30, kind: 'pin' });
 label('LO− → D2', 'set USE_LEADS_OFF = true', P('nm.D2'), 5.6, 6.4, { dx: 34, dy: -40, kind: 'pin' });
-label('VCC → VIN', '5 V', P('bt.VCC'), 6.6, 7.4, { dx: -30, dy: 30, kind: 'pin', side: 'left' });
-label('GND → G', '', P('bt.GND'), 6.6, 7.4, { dx: -26, dy: 56, kind: 'pin', side: 'left' });
-label('RXD → D4', 'module TXD stays free', P('bt.RXD'), 6.6, 7.4, { dx: 30, dy: 40, kind: 'pin' });
+// step 7: check
+label('5 wires', 'power, signal, leads-off', P('ad.OUTPUT'), 6.6, 7.4, { dx: 34, dy: -50 });
+label('Nothing else here', 'extra wires pick up mains hum', L(ad, 0, 4, 0), 6.6, 7.4, { dx: -34, dy: -60, kind: 'warn', side: 'left' });
 // step 8: electrodes
 label('RA · red', 'right upper chest', L(pads[0], 0, 4, 0), 7.6, 8.4, { dx: -34, dy: -30, side: 'left' });
 label('LA · yellow', 'left upper chest', L(pads[1], 0, 4, 0), 7.6, 8.4, { dx: 34, dy: -30 });
@@ -768,7 +762,6 @@ label('Monitor app', 'make gui → 127.0.0.1:8765', L(laptop.userData.screen, 60
 // step 12: what each part costs
 label('AD8232 · 8,000 IQD', '≈ US$4–7 online', L(ad, 0, 4, 0), 11.6, 12.4, { dx: 34, dy: -50 });
 label('NodeMCU · 6,000 IQD', '≈ US$2–7 online', L(nodemcu, 0, 4, 0), 11.6, 12.4, { dx: 40, dy: 46 });
-label('Bluetooth · optional', '7,000 IQD', L(bt, 0, 4, 8), 11.6, 12.4, { dx: -34, dy: 40, side: 'left' });
 label('Total ≈ US$18', 'standard parts, swapped in minutes', P('nm.A0'), 11.6, 12.4, { dx: 20, dy: -215 });
 
 // ---------- camera path ----------
@@ -781,7 +774,7 @@ const shots = [
   C([-85, 110, 45], [2, 8, -28]),         // 4 power
   C([100, 100, 35], [10, 8, -26]),        // 5 signal
   C([60, 140, 125], [6, 6, -10]),         // 6 leads-off
-  C([-85, 160, 175], [-2, 6, 12]),        // 7 Bluetooth
+  C([60, 175, 150], [4, 4, -24]),         // 7 check the wiring
   C([30, 470, 220], [0, 0, -230]),        // 8 electrodes
   C([90, 420, 520], [-170, 20, -30]),     // 9 safety + laptop
   C([130, 260, 420], [-150, 20, -10]),    // 10 firmware
@@ -836,9 +829,9 @@ function frame() {
   plug.visible = s > 7.45; splitter.visible = s > 7.6; usbPlug.visible = s > 8.5;
   // highlight the pins that matter in this step
   const lit = new Set();
-  if (Math.abs(s - 2) < 0.6) ['nm.A0', 'nm.3V', 'nm.G', 'nm.D1', 'nm.D2', 'nm.D4', 'nm.VIN'].forEach(k => lit.add(k));
+  if (Math.abs(s - 2) < 0.6) ['nm.A0', 'nm.3V', 'nm.G', 'nm.D1', 'nm.D2'].forEach(k => lit.add(k));
   if (Math.abs(s - 3) < 0.6) ['ad.GND', 'ad.3.3V', 'ad.OUTPUT', 'ad.LO-', 'ad.LO+'].forEach(k => lit.add(k));
-  wires.forEach(w => { if (w.ends && Math.abs(s - w.step) < 0.6) w.ends.forEach(k => lit.add(k)); });
+  wires.forEach(w => { if (w.ends && (Math.abs(s - w.step) < 0.6 || Math.abs(s - 7) < 0.6)) w.ends.forEach(k => lit.add(k)); });
   const pulse = 0.55 + 0.45 * Math.sin(time * 5);
   Object.entries(pins).forEach(([k, p]) => { p.ring.material.opacity = lit.has(k) ? pulse : 0; });
   // data packets along the USB cable

@@ -1,11 +1,6 @@
 """Hardware-free tests (synthetic data only).  Run: python3 -m unittest discover -s host -v"""
-import argparse
 import io
-import threading
-import time
 import unittest
-import urllib.request
-from http.server import ThreadingHTTPServer
 
 import numpy as np
 
@@ -103,26 +98,6 @@ class Device(unittest.TestCase):
         vals = [int(m.readline()) for _ in range(500)]
         self.assertTrue(all(0 <= v <= 1023 for v in vals))
         self.assertGreater(max(vals) - min(vals), 200)
-
-    def test_browser_bluetooth_lines_reach_the_chain(self):
-        import monitor
-        mon = monitor.Monitor(argparse.Namespace(port=monitor.BROWSER, mock=False, fs=250.0, baud=115200))
-        threading.Thread(target=mon.read_loop, daemon=True).start()
-        srv = ThreadingHTTPServer(("127.0.0.1", 0), monitor.handler(mon))
-        threading.Thread(target=srv.serve_forever, daemon=True).start()
-        time.sleep(0.7)                          # read_loop waits 0.5 s after opening, like a USB board reset
-        body = "\n".join(["512", "600", "AT+NAMEECG", "x\x9f", "1100"]).encode()   # setup text and garbage are skipped
-        urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}/api/push", body, method="POST"))
-        for _ in range(50):
-            if mon.n >= 3:
-                break
-            time.sleep(0.02)
-        srv.shutdown()
-        self.assertEqual((mon.n, list(mon.raw), mon.device), (3, [512, 600, 1023], "live"))
-        link = monitor.Pushed(mon)
-        mon.push_t = time.monotonic() - 4        # the page stopped sending: like an unplugged port
-        with self.assertRaises(OSError):
-            link.in_waiting
 
 
 def ecg_for(hr_at, seconds, fs=250, seed=0, waves=ecg_sim.WAVES, noise=0.03):
